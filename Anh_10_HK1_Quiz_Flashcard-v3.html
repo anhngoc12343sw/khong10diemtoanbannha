@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ôn tập HK1 – Quiz & Flashcard (v3)</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#0f172a;color:#e2e8f0;margin:0;padding:16px;line-height:1.5}
+.w{max-width:900px;margin:auto}
+header{position:sticky;top:0;background:#0f172a;padding:10px 0;border-bottom:1px solid #334155;display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center;z-index:10}
+button{background:#1e293b;color:#e2e8f0;border:1px solid #334155;padding:7px 12px;border-radius:8px;cursor:pointer;font-size:.9rem}
+button:hover{border-color:#64748b}
+button.on,button.go{background:#38bdf8;color:#082032;font-weight:700;border-color:#38bdf8}
+.card{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:16px;margin:12px 0}
+.passage{background:#0f172a;border:1px solid #334155;border-left:3px solid #38bdf8;border-radius:8px;padding:12px;margin:10px 0;font-size:.92rem;white-space:pre-line}
+.opts{display:grid;gap:6px;margin-top:10px}.opt{text-align:left}
+.opt.ok{border-color:#22c55e;background:#14532d}.opt.no{border-color:#ef4444;background:#7f1d1d}
+input{background:#0f172a;color:#fff;border:1px solid #475569;padding:8px 12px;border-radius:8px;width:65%;max-width:360px}
+.exp{display:none;margin-top:10px;padding:10px;background:#0f172a;border-left:3px solid #38bdf8;font-size:.92rem}
+.exp.show{display:block}.meta{font-size:.8rem;color:#94a3b8;margin-bottom:4px}
+.fc-wrap{display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:16px}
+.fc-tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.fc-scene{width:100%;max-width:560px;height:260px;perspective:1000px;cursor:pointer}
+.fc{width:100%;height:100%;position:relative;transition:transform .45s;transform-style:preserve-3d}
+.fc.flip{transform:rotateY(180deg)}
+.fc-face{position:absolute;inset:0;backface-visibility:hidden;background:#1e293b;border:1px solid #334155;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+.fc-back{transform:rotateY(180deg);border-color:#38bdf8;background:#0b1220}
+.fc-word{font-size:2rem;font-weight:700;color:#38bdf8}
+.fc-pos{font-size:1rem;color:#94a3b8;margin-top:6px}
+.fc-ipa{font-size:1.1rem;color:#cbd5e1;margin-top:4px;font-family:monospace}
+.fc-mean{font-size:1.6rem;font-weight:700;color:#22c55e}
+.fc-nav{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}
+.fc-hint{font-size:.85rem;color:#94a3b8}
+</style>
+</head>
+<body><div class="w">
+<header>
+  <div style="display:flex;gap:6px;flex-wrap:wrap">
+    <button class="on" onclick="f('ALL',this)">All (300)</button>
+    <button onclick="f('DE1',this)">Đề 9101</button>
+    <button onclick="f('DE2',this)">Luyện tập U3-4-5</button>
+    <button onclick="f('U5',this)">G10 U5</button>
+    <button onclick="f('NC2',this)">Đề số 2 NC (50)</button>
+    <button onclick="f('D9201',this)">Đề 9201 · A11 (50)</button>
+    <button onclick="f('FC',this)">Flashcard G10 U5 (61)</button>
+  </div>
+  <div id="scbox">Score: <b id="sc">0</b>/<b id="tot">300</b></div>
+</header>
+<div id="app"></div></div>
+<script>
+const P_9101_CLOZE = `Đọc đoạn văn điền từ (Câu 28–32 – Đề 9101):
+Modern inventions have influenced nearly every aspect of our daily lives, and many of them have made work faster and (28) ____ more convenient. One major example is the modern tablet, which is more versatile than a traditional notebook and allows users (29) ____ numerous tasks on a single device. (30) ____, not all inventions become widely accepted immediately, as some require time for people to understand their value and (31) ____ to new ways of doing things. In fact, several devices that are considered essential today were once viewed with hesitation.
+As companies continue to introduce a variety of new devices each year, consumers are offered plenty of choices, which in turn encourages further improvements in technology and the development of products that are increasingly reliable, efficient, and (32) ____.`;
+const P_9101_READ = `THE PEOPLE BEHIND THE MUSIC (Câu 33–40 – Đề 9101):
+Think for a moment about the last music album you bought. Most likely, you'll think of the singer or band that made you want to buy the album. You might even know the name of the guitar player or the drummer. Those talented performers, however, are only some of the people involved in making the music you enjoy. The majority of people in the music industry work behind the scenes, but the roles they play in the musical process are very important.
+Songwriters: Songs begin with the songwriter, of course. Some songwriters work alone, but many work in teams that combine the talents of a lyricist, who writes the words to songs, and an instrumentalist, often a piano player or guitarist, who writes the music. Many of today's pop stars work with songwriters. For example, some of Lady Gaga's biggest hits were written by Nadir Khayat, also known as "RedOne." Some songwriting teams have become very famous, such as Mike Stock, Matt Aitken and Pete Waterman, who were responsible for many big 80s pop hits.
+Arrangers: After a song has been written, music arrangers make it more appealing by deciding which instruments will be used, what tempo, or speed, the song will have, and whether the song should have a lower or higher pitch. A good arrangement can bring a song to life and make it a classic.
+Studio Musicians: Not every singer or instrumentalist can be a star, and many work in the background as studio musicians. These artists are not a part of any one musical group. Instead, they are hired for recording sessions that eventually become the albums you buy, as well as soundtracks for television shows, movies, and radio ads.
+Recording Engineers: Recording engineers also play a major role in creating the final sound that you hear. First, these engineers set up the recording studio, the room where the performers play, placing musicians and microphones in exactly the right places to get the best sound. Next, they use electronic equipment, such as multi track recorders, to capture the music. Finally, long after the musicians have gone home, recording engineers use a mixing board to balance the melodies and rhythms of each musician, and sometimes to incorporate special sound effects or additional tracks.
+Many people make a living with music. You may not recognize all of their names, but all of them work together to create the songs you love to listen to.`;
+const P_DE2_3D = `3D PRINTING: BUILDING THE FUTURE LAYER BY LAYER (Câu 21–28 – Đề luyện tập U3-4-5):
+For decades, factories made products by cutting large blocks of material into the shape they needed, a process that wasted a great deal of raw material. 3D printing works in the opposite way. A 3D printer builds an object layer by layer from a digital design, so almost nothing is wasted.
+The technology was first developed in the 1980s, but it remained too expensive for ordinary people until the early 2010s, when prices fell sharply. Today, doctors use it to produce artificial limbs that fit each patient perfectly, and architects print small models of buildings in a matter of hours. In some countries, builders have even printed entire houses in less than two days.
+Despite its benefits, 3D printing is not without problems. Printers that can work with metal are still extremely costly, and the quality of cheap models is often disappointing. Moreover, some experts worry that people could use the technology to produce dangerous items at home, which would be difficult for governments to control.
+Nevertheless, many specialists remain optimistic. They believe that as the technology becomes cheaper and more reliable, it will change not only how things are made but also where they are made – perhaps in our own living rooms rather than in distant factories.`;
+const P_DE2_VOL = `VOLUNTEERING (Câu 29–33 – Đề luyện tập U3-4-5):
+Volunteering is (29)____ of the best ways to give something back to our community. Every year, thousands of students in Vietnam take part in Green Summer campaigns, during (30)____ they help build roads, teach children in remote villages and clean up the environment. (31)____ many people think that volunteers simply give their time for nothing, research shows that volunteering also improves their communication skills and confidence. (32)____, some employers prefer to hire people with volunteering experience. If you are interested in joining a project, you should choose one that is (33)____ line with your skills and interests.`;
+const P_DE2_ROB = `ROBOT VACUUMS (Câu 34–38 – Đề luyện tập U3-4-5):
+Robot vacuums are among the most popular household devices today. (34)____ of them can map a room, avoid furniture and return to their charging station (35)____ their battery is low. Some models can even be controlled (36)____ a smartphone app, (37)____ means users can set the time for cleaning even when they are away from home. Despite their convenience, robot vacuums cannot completely replace traditional ones (38)____ they often fail to clean stains in corners.`;
+const P_U5_R1 = `Đọc đoạn văn điền từ (U5 · Reading Task 1):
+Many people already use smart watches, smart jewellery and fitness bands to track their sleep; (1) ______, alarms that wake people (2) ______ at the suitable point in their sleep cycle and motion sensor apps that analyse sleep patterns.
+New ways of tracking sleep could soon include (3) ______ a pair of pyjamas with sensors to track changes in posture, respiratory and heart rate, or hugging a robot pillow, (4) ______ algorithm creates a breathing pattern to help you fall asleep.
+(5) ______ care robots have already been used in Japan to test whether they could help older people sleep better. (6) ______ to watch over residents (7) ______ night in care homes, they give staff information on how well the residents are sleeping and let them know (8) ______ anyone is not well.
+Dream management technologies are in much earlier (9) ______ of development. Scientists believe that sensory stimulation technologies and devices, such as virtual reality, can be used for sleep engineering. They are aimed (10) ______ sleep quality and enhance memory.`;
+const P_U5_R2 = `Đọc đoạn văn và chọn True (T), False (F) hoặc Not Given (NG) (U5 · Reading Task 2):
+There are two main technologies available for drones to detect nearby objects. The first is radar, developed just before World War II, that sends out radio waves and measures their reflections from obstacles. Radar is still used as the primary system for air traffic controllers to track planes in the sky. Ships also use radar to avoid accidents at night or in foggy conditions.
+Lidar, developed more recently, uses lasers instead of radio waves, and can provide extremely detailed images of nearby objects. The disadvantage is that both radar and lidar systems have been heavy and expensive. That makes them hard to fit on relatively small drones; also, heavier drones require more battery power to operate, which requires bigger (and heavier) batteries.
+There is hope, though. Research in obstacle sensors and accident avoidance technology for self-driving cars has encouraged the development of small, lower-cost radar and lidar devices. Once they are small, and energy-efficient enough not to quickly exhaust drone batteries, both types of sensors could help solve the drone “see-and-avoid,” or really, because drones don’t have eyes, the “detect-and-avoid” problem.`;
+const P_U5_R3 = `Đọc đoạn văn chọn đáp án đúng (U5 · Reading Task 3):
+By 2025, the number of internet users and phone users will rise to double the number today. The experts also suggest that other devices such as smartwatches and smart wearables will be sold as much as mobile phones. Technology has become so popular that the industry experts also anticipate that every consumer will own two mobile phones or more in the future.
+Many concepts are introduced in the glimpse of how mobile phones might take their future developments. Many features that have been put out are holographic displays, flexible frames, educational tools, and most importantly, eco-friendly smartphones. All of these are related to mobile technology but they have not been accomplished to the last level. People expect some of the better versions from these kinds of features that come along with each mobile phone. Another topic can be the design of a mobile phone as it is always similar for almost all phones. We have rectangular mobile phones today. We can also expect them to come along in different shapes and sizes which are unusual today. In the future, we can expect more variety in design as well as the features inside each mobile phone.
+The smartphone is a companion device that is inspired by human behaviours. It is designed to help the users connect with their mobile phones physically as well as emotionally. You can seriously notice how your mood changes when you have a good mobile phone and when your mobile phone is not working. There are many cool features that come along with many mobile phones such as the camera or some simple features such as setting reminders or alarms. Having multiple devices to help you is eliminated by having one mobile phone.`;
+const P_U5_C_CLOZE = `Đọc đoạn văn điền từ (U5 Test · Câu 29–33):
+Robots designed for social and therapeutic purposes can look like cute animals. For people living with memory loss, robots can remind them about things they often forget, such as helping them remember to (29) ______ medicine and eat meals, pointing out the location of household items and helping with their use. Robots can also provide companionship and entertainment, such as engaging people in games, dancing and singing. Robots can support people with memory loss to live (30) ______, and help reduce negative behavioural and psychological symptoms.
+They can also support human caregivers by providing watchful eyes and helping hands. Robots do not experience stress and burnout (31) ______ there are other practical benefits, too. Robots (32) ______ look like animals can be used in place of real animals for pet therapy. A robotic cat; for instance, doesn’t need food, water or (33) ______ litter box and won’t scratch if it is squeezed a bit too hard.`;
+const P_U5_C_R1 = `Đọc đoạn văn về 3D Printing (U5 Test · Câu 34–38):
+From retail goods to food, 3D printing technology promises to change the way we think about everyday things. It’s difficult to predict what impact it will have on manufacturing but, whatever the exact effects, they are likely to be deep and long-lasting.
+Also known as “additive manufacturing”, 3D printing refers to processes where an object is put together by layering materials under programmed commands. Objects can be of almost any shape and are produced from digital model data or other electronic data sources, such as an Additive Manufacturing File.
+The invention of 3D printing opens the way for manufacturers to significantly reduce the production cost of their goods by eliminating many steps in the manufacturing process and the complete production process, with 3D printing, what would have initially been a series of stages of production could be cut down to a designer at one end, and the printer or “manufacturer” at the other.
+Such reductions in the manufacturing process could affect both regional and international production networks, possibly resulting in reduced capital requirements, warehousing and other logistics and transportation needs. This change in production systems could potentially alter the very idea of nations’ economic security. It could, for instance, destroy countries’ carefully laid development plans for creating employment and investment in logistics and warehousing, regardless of economic development level. What might happen to global production networks under such an influential technology?`;
+const P_U5_C_R2 = `Đọc đoạn văn về Giấc ngủ & Công nghệ (U5 Test · Câu 39–45):
+We all suffer from too little sleep from time to time, some more than others. There are many possible reasons, depending on our age, genes and sleep habits; but another possible culprit is using technology before going to sleep.
+A 2011 survey found nine in ten people use some form of electronics in the hour before bed. This ranges from playing video games and watching television, to using light-emitting e-readers, tablets and smartphones. While these devices, especially light-emitting e-readers, seem harmless enough, the light they emit may affect our sleep patterns and leave us feeling tired the next day. Light exposure can directly influence sleep and the timing of sleep by acting on our body clock.
+One way light exposure may impact sleep and our body clock is by affecting the production of melatonin during the night. Melatonin is a “sleep” hormone produced in the brain. Melatonin levels begin to increase around two hours before bed (around 9 p.m. for someone who usually goes to bed around 11 p.m.) to help to sleep. Exposure to light during the evening hours can inhibit the production of melatonin, so that melatonin production happens later in the night. Using the example above, melatonin levels may only start to increase around 10 p.m., which may delay your sleep until around midnight.
+The most obvious thing to do is to reduce the use of light-emitting electronic devices prior to bedtime, or at least within the hour before sleep. For adolescents and adults who are less willing to stop using electronic devices, there are some applications that can change the amount of blue light that is emitted. It’s probably not a good idea to rely on these applications too heavily. My advice would be to buy a book or choose an e-reader that doesn’t emit light. Try to reduce the amount of light you are exposed to in the evenings. Who knows, you may even find it more relaxing!`;
+
+const P_NC_STREAM = `HOW STREAMING CHANGED MUSIC (Đề số 2 nâng cao · Câu 21–28):
+Thirty years ago, listening to a favourite album usually meant visiting a shop, paying for a physical copy and carrying it home. Today, a single smartphone can hold more songs than a person could listen to in a lifetime. Streaming services, which deliver music over the internet instead of selling it as a product, have transformed not only how we listen but also how artists earn a living.
+For listeners, the benefits are obvious: a small monthly fee unlocks millions of tracks, and clever software suggests new songs based on what each person has played before. Yet this convenience has a hidden cost. Because most services pay artists only a tiny fraction of a cent each time a song is played, musicians who once relied on album sales have found their income shrinking.
+Well-known performers can compensate by touring, but lesser-known artists rarely enjoy that option. As a result, many of them depend on small donations from fans or on teaching music on the side. A few have even chosen to leave the big platforms altogether and sell directly to their supporters, accepting a smaller audience in exchange for fairer pay.
+Not everyone, however, regards streaming as a threat. Supporters argue that it allows unknown artists to reach listeners in other countries without needing the backing of a record company. Whether the system will become fairer remains an open question, but one thing is certain: the way we discover and value music will never return to what it once was.`;
+
+const P_NC_FEST = `MUSIC FESTIVALS (Đề số 2 nâng cao · Câu 29–33):
+Music festivals have become (29)______ popular in recent years that tickets for some events sell out within minutes. Many people attend them not only to enjoy live performances (30)______ also to meet like-minded people. (31)______ the atmosphere is exciting, festivals can also harm the environment, (32)______ thousands of visitors leave behind tonnes of rubbish. To tackle this problem, organisers have started to encourage fans to bring reusable cups, and some have even gone as far (33)______ banning single-use plastic completely.`;
+
+const P_NC_SMART = `SMART HOMES (Đề số 2 nâng cao · Câu 34–38):
+A smart home is a house in (34)______ many devices, such as lights, heaters and security cameras, are connected to the internet and can be controlled remotely. (35)______ of these systems are easy to install, but some require a professional. One major advantage is energy saving: sensors can switch off lights automatically (36)______ nobody is in the room. (37)______, there are also serious concerns about privacy, as these devices constantly collect information about their owners’ habits. Experts therefore advise users to read the terms carefully before agreeing (38)______ any new service.`;
+
+const P_9201_C1 = `Cloze 1 – Biến đổi khí hậu (Mã đề 9201 · Câu 24–28):
+Global warming has become one of the most serious environmental challenges facing the world today. Although many countries have introduced measures to reduce greenhouse gas emissions, the effects of climate change remain particularly severe in the least (24)______ countries. These nations often lack the financial resources, modern technology and essential (25)______ needed to cope with extreme weather conditions such as floods, droughts and rising sea levels. Many people still depend on agriculture for their livelihoods, making them especially vulnerable to changes in temperature and rainfall. Beyond these immediate impacts, (26)______ countries worldwide still face difficulties in balancing economic growth with environmental protection.
+(27)______ these challenges, developed nations and international organisations should provide financial assistance, share advanced technologies and support environmental projects in vulnerable regions. Governments should also encourage the use of clean energy sources, improve public transport systems and promote eco-friendly construction methods to reduce carbon emissions. Furthermore, raising public awareness of environmental protection can motivate individuals to adopt greener lifestyles, such as saving electricity, reducing plastic waste and using public transport more frequently. Through international (28)______ and practical actions, the world can make significant progress towards a more sustainable future.`;
+
+const P_9201_C2 = `Cloze 2 – Đô thị xanh (Mã đề 9201 · Câu 29–33):
+Rapid growth in many cities across the world has increased energy demand and put heavier pressure on the environment. To slow down climate change, urban planners and local authorities are designing greener neighborhoods with wider sidewalks, shady trees, and public parks. These spaces help cool down crowded streets while giving residents healthier places to exercise and relax. Alongside physical improvements, schools and youth groups are organizing clean-up drives and recycling campaigns to cut down daily waste. Across Southeast Asia, (29)______ young citizens are joining regional projects to share ideas on protecting rivers, forests, and coastlines. (30)______ many positive steps have already been taken, air pollution and extreme weather still threaten people’s health and daily routines. Solving these problems requires (31)______ planning rather than short-term fixes, because environmental damage builds up slowly over time. (32)______ government rules, families and businesses also need to change everyday habits such as leaving appliances on standby or wasting water. When every community takes (33)______ for its local environment, long-term protection becomes much easier to achieve.`;
+
+const P_9201_R = `Đọc hiểu – Woven City (Mã đề 9201 · Câu 34–40):
+At the foot of Mount Fuji in Japan, a small town called Woven City has recently welcomed its first residents. Built by Toyota on the site of a former car factory, the town is designed as a “living laboratory” where new technologies are tested in real daily life. Instead of testing their inventions in closed laboratories, companies can now watch how ordinary people actually use them at home, on the street, and at work. For this reason, many experts see the project as a preview of the smart cities of tomorrow.
+One of the most interesting features of Woven City is its street design. Traditional roads usually mix cars, bicycles, and pedestrians, which often leads to accidents. In Woven City, streets are divided into three types: one for fast self-driving vehicles, one shared by pedestrians and slower personal mobility devices, and one only for people on foot. Deliveries and rubbish collection are even moved to underground routes. By separating different kinds of traffic, planners hope to make streets safer, quieter, and more pleasant for walking. As a result, children and elderly people can move around the town with more confidence.
+Another key idea is that residents are not just users but partners. The people who live in Woven City, known as “Weavers”, try out new products and services and give honest feedback to the inventors. At first, about 100 Toyota employees and their families moved in, and the population is expected to grow to around 2,000 people in the future, including retirees and visiting scientists. Homes are built mainly from wood and are equipped with smart technology that helps residents with daily tasks, from checking their health to receiving groceries.
+However, Woven City also raises important questions. Some critics point out that a town built and managed by a single company may not reflect the diversity of real cities. Others worry about privacy, since sensors collect large amounts of data about residents’ daily lives. The success of the project will therefore depend not only on clever technology but also on whether it earns people’s trust. If it does, its lessons could help cities everywhere become safer and more human-centred.`;
+
+
+const D=[
+{p:"DE1",n:"9101 · Câu 3 (Trọng âm)",q:"Mark the letter A, B, C, or D to indicate the word which differs from the other three in the position of the primary stress:",o:["A. donate","B. apply","C. comment","D. campaign"],a:2,e:"Đáp án C. apply /əˈplaɪ/, campaign /kæmˈpeɪn/, donate /dəʊˈneɪt/ nhấn âm 2; comment /ˈkɒment/ nhấn âm 1."}
+{p:"DE1",n:"9101 · Câu 4 (Trọng âm)",q:"Mark the letter A, B, C, or D to indicate the word which differs from the other three in the position of the primary stress:",o:["A. instrument","B. equipment","C. generous","D. confidence"],a:1,e:"Đáp án B. instrument /ˈɪnstrəmənt/, generous /ˈdʒenərəs/, confidence /ˈkɒnfɪdəns/ nhấn âm 1; equipment /ɪˈkwɪpmənt/ nhấn âm 2."}
+{p:"DE1",n:"9101 · Câu 5 (Đồng nghĩa)",q:"It does not mean that volunteering is always a <u>selfless</u> act because volunteers may also benefit from the volunteering activities.",o:["A. generous","B. open-minded","C. selfish","D. curious"],a:0,e:"Đáp án A. selfless = vị tha, không ích kỷ ≈ generous (rộng lượng, hào phóng). selfish là trái nghĩa."}
+{p:"DE1",n:"9101 · Câu 6 (Đồng nghĩa)",q:"The <u>prodigy</u> had already composed five original songs and performed them flawlessly on stage by the time she was eight.",o:["A. singer","B. dunce","C. genius","D. intelligence"],a:2,e:"Đáp án C. prodigy = thần đồng ≈ genius (thiên tài)."}
+{p:"DE1",n:"9101 · Câu 7 (Trái nghĩa)",q:"Many volunteers signed up to teach in <u>remote</u> coastal communities where transportation was limited.",o:["A. mountainous","B. centrally located","C. rural","D. isolated"],a:1,e:"Đáp án B. remote = hẻo lánh, xa xôi >< centrally located (nằm ở trung tâm)."}
+{p:"DE1",n:"9101 · Câu 8 (Trái nghĩa)",q:"Several <u>prominent</u> artists, widely known for their work, joined the exhibition and drew huge crowds.",o:["A. sympathized","B. unidentified","C. accepted","D. recognized"],a:1,e:"Đáp án B. prominent = nổi bật, nổi tiếng >< unidentified (không ai biết đến/vô danh)."}
+{p:"DE1",n:"9101 · Câu 9",q:"The security guard saw the suspect ______ the briefcase and quickly ______ into the crowd.",o:["A. open/disappear","B. opened/disappeared","C. to open/disappearing","D. opening/disappear"],a:0,e:"Đáp án A. Cấu trúc tri giác: see + O + V (bare infinitive) khi chứng kiến toàn bộ hành động."}
+{p:"DE1",n:"9101 · Câu 10",q:"The new desk lamp attracted many buyers because its ______ design made it both stylish and practical for small study spaces.",o:["A. portable","B. innovative","C. robotic","D. digital"],a:0,e:"Đáp án A. portable (gọn nhẹ, dễ mang) hợp với “practical for small study spaces”."}
+{p:"DE1",n:"9101 · Câu 11",q:"The centre is looking for volunteers who can assist ______ children with wheelchair support and daily routines.",o:["A. poor","B. disabled","C. parentless","D. homeless"],a:1,e:"Đáp án B. disabled children = trẻ em khuyết tật, phù hợp với “wheelchair support”."}
+{p:"DE1",n:"9101 · Câu 12",q:"The ______ delivered the final sheet music to the orchestra two days before the concert.",o:["A. musician","B. composer","C. director","D. spectator"],a:1,e:"Đáp án B. composer = nhà soạn nhạc, người giao bản nhạc (sheet music) cho dàn nhạc."}
+{p:"DE1",n:"9101 · Câu 13",q:"He glanced at his watch with an ______ expression, clearly unwilling to wait any longer.",o:["A. annoy","B. annoying","C. annoyingly","D. annoyed"],a:3,e:"Đáp án D. annoyed = bực bội (cảm xúc của người đó, vì “unwilling to wait any longer”)."}
+{p:"DE1",n:"9101 · Câu 14",q:"My laptop isn't working properly. It ______ strange noises, and the screen ______ every few minutes.",o:["A. is making / is still flickering","B. makes / still flickers","C. makes / is still flickering","D. is making / still flickers"],a:1,e:"Đáp án B. Cả hai vế đều nói về thói quen/sự việc lặp lại (every few minutes) nên dùng hiện tại đơn: makes / still flickers."}
+{p:"DE1",n:"9101 · Câu 15",q:"She did a funny little curtsy which Josh and Silver couldn't help ______ at.",o:["A. to laughing","B. to laugh","C. laughing","D. laugh"],a:2,e:"Đáp án C. couldn't help + V-ing = không thể nhịn được làm gì."}
+{p:"DE1",n:"9101 · Câu 16",q:"I'd advise ______ your tickets well in advance if you want to travel in August.",o:["A. buying","B. buy","C. being bought","D. to buy"],a:0,e:"Đáp án A. advise + V-ing (khi không có tân ngữ)."}
+{p:"DE1",n:"9101 · Câu 17",q:"People admire Mozart because his ______ was far above others at his age.",o:["A. musicianship","B. education","C. instrument","D. experience"],a:0,e:"Đáp án A. musicianship = tài năng/kỹ năng âm nhạc."}
+{p:"DE1",n:"9101 · Câu 18",q:"When I ______ home last night, I ______ that Jane ______ a beautiful candlelight dinner.",o:["A. was arriving / had discovered / was preparing","B. have arrived / was discovering / had prepared","C. had arrived / discovered / prepared","D. arrived / discovered / was preparing"],a:3,e:"Đáp án D. arrived (QKĐ) – discovered (QKĐ) – was preparing (QKTD, đang diễn ra)."}
+{p:"DE1",n:"9101 · Câu 19",q:"From across the hall, he heard them ______, though he couldn't make out the words.",o:["A. arguing","B. being arguing","C. argued","D. to argue"],a:0,e:"Đáp án A. heard + O + V-ing: nghe thấy ai đó đang làm gì."}
+{p:"DE1",n:"9101 · Câu 20",q:"The laptop's ______ speed is high enough to handle multiple applications at once.",o:["A. processor","B. machine","C. battery","D. maintenance"],a:0,e:"Đáp án A. processor speed = tốc độ bộ xử lý."}
+{p:"DE1",n:"9101 · Câu 21",q:"Lina, the ______ album of the new music band in our city, will be uploaded on the website next week. I'm looking forward to listening to it.",o:["A. individual","B. debut","C. best-selling","D. only"],a:1,e:"Đáp án B. debut album = album đầu tay (của ban nhạc mới)."}
+{p:"DE1",n:"9101 · Câu 22",q:"The printer ______ because it keeps jamming whenever we try to print important documents.",o:["A. ought to being checked","B. has to check","C. needs checking","D. would better be checked"],a:2,e:"Đáp án C. need + V-ing = cần được làm gì (nghĩa bị động)."}
+{p:"DE1",n:"9101 · Câu 23",q:"I'd prefer ______ for the next bus rather than travel on a crowded one because I have difficulty ______ up for long.",o:["A. waiting / to stand","B. to wait / standing","C. wait / in standing","D. to wait / to stand"],a:1,e:"Đáp án B. would prefer + to V + rather than + V; have difficulty (in) + V-ing."}
+{p:"DE1",n:"9101 · Câu 24",q:"The volunteers will join a week-long community project this summer. It will be a truly ______ week for them.",o:["A. to reward","B. rewarded","C. rewarding","D. reward"],a:2,e:"Đáp án C. rewarding = bổ ích, đáng giá (tính từ chủ động chỉ tính chất)."}
+{p:"DE1",n:"9101 · Câu 25",q:"The director had the technician ______ after his serious mistakes affected the project's progress.",o:["A. replaced","B. to replace","C. replacing","D. replace"],a:0,e:"Đáp án A. Bị động nhờ vả: have + O + V3/ed (cho thay thế kỹ thuật viên)."}
+{p:"DE1",n:"9101 · Câu 26 (Sắp xếp thư)",q:"Dear Mr. Claire Veneer,\na. I am keen on music concert and I believe it's much better to join the concert as a supporter. I have experience in volunteering.\nb. Last year, I helped at a charity project at an orphanage. I was in charge of decorating the stage and helping with carrying things. I am responsible and energetic.\nc. I noticed your advertisement for volunteers in supporting school concert, and I am writing to apply for the role.\nd. I look forward to hearing from you soon.\ne. I am available for a music concert the whole day. Moreover, I can get there by bike.\nYours sincerely, Minh Ngan",o:["A. a-c-d-e-b","B. b-a-c-d-e","C. c-b-a-e-d","D. c-a-b-e-d"],a:3,e:"Đáp án D: c – a – b – e – d. (c) mở đầu ứng tuyển → (a) nêu sở thích & có kinh nghiệm → (b) kể rõ kinh nghiệm → (e) nói thêm thời gian rảnh → (d) kết thư."}
+{p:"DE1",n:"9101 · Câu 27 (Sắp xếp thư)",q:"Dear Nicky,\na. In the afternoon, we are going to try cooking rice in bamboo tubes.\nb. We are going to have the annual Spring Fair this Sunday. Can you join us?\nc. We have arranged everything, so you don't have to bring anything.\nd. All the students are going to enjoy an enormous concert in the morning.\ne. Late at night, making Banh Chung must be the key activity for a foreigner like you.",o:["A. b-d-a-e-c","B. c-e-a-d-b","C. b-c-d-e-a","D. a-e-d-c-b"],a:0,e:"Đáp án A: b – d – a – e – c. Trình tự thời gian: morning (d) → afternoon (a) → late at night (e)."}
+{p:"DE1",n:"9101 · Câu 28 (Cloze)",ps:P_9101_CLOZE,q:"Chọn từ điền vào chỗ trống (28): \"...made work faster and (28) ______ more convenient.\"",o:["A. far","B. very","C. high","D. too"],a:0,e:"Đáp án A. far + so sánh hơn (far more convenient) = tiện lợi hơn hẳn."}
+{p:"DE1",n:"9101 · Câu 29 (Cloze)",ps:P_9101_CLOZE,q:"Chọn từ điền vào chỗ trống (29): \"...allows users (29) ______ numerous tasks on a single device.\"",o:["A. performing","B. to perform","C. perform","D. performed"],a:1,e:"Đáp án B. allow + O + to V: allows users to perform."}
+{p:"DE1",n:"9101 · Câu 30 (Cloze)",ps:P_9101_CLOZE,q:"Chọn từ điền vào chỗ trống (30): \"(30) ______, not all inventions become widely accepted immediately...\"",o:["A. But","B. So","C. However","D. Therefore"],a:2,e:"Đáp án C. However (tuy nhiên): chỉ sự tương phản giữa hai câu."}
+{p:"DE1",n:"9101 · Câu 31 (Cloze)",ps:P_9101_CLOZE,q:"Chọn từ điền vào chỗ trống (31): \"...understand their value and (31) ______ to new ways of doing things.\"",o:["A. adopt","B. increase","C. adapt","D. apply"],a:2,e:"Đáp án C. adapt to = thích nghi với."}
+{p:"DE1",n:"9101 · Câu 32 (Cloze)",ps:P_9101_CLOZE,q:"Chọn từ điền vào chỗ trống (32): \"...products that are increasingly reliable, efficient, and (32) ______.\"",o:["A. using-friendly","B. friendly-user","C. user-friendly","D. friendly-used"],a:2,e:"Đáp án C. user-friendly = thân thiện với người dùng (tính từ ghép chuẩn)."}
+{p:"DE1",n:"9101 · Câu 33 (Reading)",ps:P_9101_READ,q:"The article is mainly about ______.",o:["A. pop stars who write the biggest hits","B. instrumentalists who work as hired musicians","C. songwriting teams who combine their talents","D. people who play a background role in creating music"],a:3,e:"Đáp án D. Bài nói về những người làm việc phía sau hậu trường trong ngành âm nhạc."}
+{p:"DE1",n:"9101 · Câu 34 (Reading)",ps:P_9101_READ,q:"Why does the author mention Lady Gaga?",o:["A. to compare her with other talented songwriters","B. to give an example of a star who works with a songwriter","C. to persuade readers to buy her music","D. to explain why she does not write her own songs"],a:1,e:"Đáp án B. Ví dụ một ngôi sao hợp tác với người sáng tác nhạc (RedOne)."}
+{p:"DE1",n:"9101 · Câu 35 (Reading)",ps:P_9101_READ,q:"Which of the following do music arrangers probably NOT do?",o:["A. decide which instruments to use","B. decide which pitch to use","C. decide the price of the CD","D. decide how fast or slow a song will be"],a:2,e:"Đáp án C. Arrangers quyết định nhạc cụ, tempo, pitch; không quyết định giá đĩa CD."}
+{p:"DE1",n:"9101 · Câu 36 (Reading)",ps:P_9101_READ,q:"Which piece of equipment is used at the end of the recording process?",o:["A. a microphone","B. guitar or piano","C. a mixing board","D. a multi-track recorder"],a:2,e:"Đáp án C. “Finally... use a mixing board to balance the melodies and rhythms”."}
+{p:"DE1",n:"9101 · Câu 37 (Reading)",ps:P_9101_READ,q:"Which sentence is NOT true about studio musicians?",o:["A. They usually support or play for the same artist.","B. They work in the recording studio.","C. They earn money for each session that they do.","D. They are not as famous as the artists they play for."],a:0,e:"Đáp án A. Bài viết nói họ “are not a part of any one musical group”, không cố định cho một nghệ sĩ."}
+{p:"DE1",n:"9101 · Câu 38 (Reading)",ps:P_9101_READ,q:"The word “incorporate” in the fourth paragraph can be best replaced by ______.",o:["A. remove","B. rewrite","C. separate","D. combine"],a:3,e:"Đáp án D. incorporate (thêm vào, kết hợp) ≈ combine."}
+{p:"DE1",n:"9101 · Câu 39 (Reading)",ps:P_9101_READ,q:"The word “they” in the fifth paragraph refers to ______.",o:["A. recording engineers","B. musicians","C. microphones","D. performers"],a:0,e:"Đáp án A. “Next, they use electronic equipment...” ở đoạn Recording Engineers."}
+{p:"DE1",n:"9101 · Câu 40 (Reading)",ps:P_9101_READ,q:"Which statement would the author probably agree with?",o:["A. People are often unaware of the amount of work that goes into creating music.","B. Studio musicians would be more successful as members of one musical group.","C. Having a famous person sing a song will usually make it successful.","D. It is important to buy albums made by performing artists who are not yet famous."],a:0,e:"Đáp án A. Câu kết: “You may not recognize all of their names...”."}
+// Tự luận 9101 - Part 1 (Word form)
+{p:"DE1",n:"9101 · Tự luận P1.1",q:"Supply the correct form of the word: Smartphone ______ have changed the way people communicate, work, and access information. (APPLY)",ans:["applications"],e:"Đáp án: applications (danh từ số nhiều làm chủ ngữ vì động từ 'have changed')."}
+{p:"DE1",n:"9101 · Tự luận P1.2",q:"Supply the correct form of the word: The song was sung ______ to the accompaniment of a guitar. (TUNE)",ans:["tunefully"],e:"Đáp án: tunefully (trạng từ bổ nghĩa cho 'was sung': một cách du dương, đúng giai điệu)."}
+{p:"DE1",n:"9101 · Tự luận P1.3",q:"Supply the correct form of the word: ______ in the charity program received training before joining activities. (PARTICIPATE)",ans:["Participants","participants"],e:"Đáp án: Participants (danh từ chỉ người số nhiều đứng đầu câu)."}
+{p:"DE1",n:"9101 · Tự luận P1.4",q:"Supply the correct form of the word: The instrument produces a ______ sound that is pleasant to hear. (MELODY)",ans:["melodious"],e:"Đáp án: melodious (tính từ đứng trước danh từ 'sound': êm tai, du dương)."}
+{p:"DE1",n:"9101 · Tự luận P1.5",q:"Supply the correct form of the word: An individual who ______ with community organizations often realizes that helping others also helps heal the heart. (VOLUNTARY)",ans:["volunteers"],e:"Đáp án: volunteers (động từ chia số ít theo 'An individual')."}
+// Tự luận 9101 - Part 2 (Rewrite)
+{p:"DE1",n:"9101 · Tự luận P2.1",q:"Rewrite (NO MORE THAN 5/6 WORDS): This is her first opportunity to participate in a conference. → She has ______ before.",ans:["never participated in a conference","never taken part in a conference"],e:"Đáp án: never participated in a conference (5 từ) hoặc never taken part in a conference (6 từ)."}
+{p:"DE1",n:"9101 · Tự luận P2.2",q:"Rewrite (NO MORE THAN 5 WORDS): I prefer coffee to tea because it helps me stay focused and energetic throughout the day. → I would rather ______ because it helps me stay focused and energetic throughout the day.",ans:["drink coffee than tea"],e:"Đáp án: drink coffee than tea. Cấu trúc: would rather + V + than + V/N."}
+{p:"DE1",n:"9101 · Tự luận P2.3",q:"Rewrite (NO MORE THAN 5 WORDS): Mastering a second language takes time and patience. → It takes ______ a second language.",ans:["time and patience to master"],e:"Đáp án: time and patience to master. Cấu trúc: It takes + (time/patience) + to V."}
+{p:"DE1",n:"9101 · Tự luận P2.4",q:"Rewrite (NO MORE THAN 5 WORDS): My phone was shaking slightly in my pocket and I could feel it. → I could feel ______ in my pocket.",ans:["my phone shaking slightly"],e:"Đáp án: my phone shaking slightly. Cấu trúc: feel + O + V-ing."}
+{p:"DE1",n:"9101 · Tự luận P2.5",q:"Rewrite (NO MORE THAN 5 WORDS): They hired a professional photographer to edit their wedding photos before sharing them online. → They had ______ a professional photographer before sharing them online.",ans:["their wedding photos edited by"],e:"Đáp án: their wedding photos edited by. Bị động nhờ vả: have + O (vật) + V3 + by + người."}
+// ========== ĐỀ LUYỆN TẬP U3-4-5 (50 câu: 40 MCQ + 10 Tự luận) ==========
+{p:"DE2",n:"U3-4-5 · Câu 1",q:"The charity organised a fundraising concert to ______ money for children living in remote areas.",o:["A. raise","B. rise","C. arise","D. lift"],a:0,e:"Đáp án A. raise money = quyên góp/gây quỹ (ngoại động từ)."}
+{p:"DE2",n:"U3-4-5 · Câu 2",q:"Before you can use the app, you must ______ it from the official website and install it on your phone.",o:["A. load","B. upload","C. download","D. unload"],a:2,e:"Đáp án C. download = tải (từ internet) về máy."}
+{p:"DE2",n:"U3-4-5 · Câu 3",q:"The engineers have been working hard to find a solution ______ the problem of overheating batteries.",o:["A. of","B. with","C. at","D. to"],a:3,e:"Đáp án D. find a solution to + N = tìm giải pháp cho..."}
+{p:"DE2",n:"U3-4-5 · Câu 4",q:"Mai takes great pride ______ her ability to play three musical instruments.",o:["A. of","B. in","C. on","D. at"],a:1,e:"Đáp án B. take pride in = tự hào về."}
+{p:"DE2",n:"U3-4-5 · Câu 5",q:"The band's popularity depends largely ______ how well they interact with fans online.",o:["A. on","B. in","C. with","D. for"],a:0,e:"Đáp án A. depend on = phụ thuộc vào."}
+{p:"DE2",n:"U3-4-5 · Câu 6",q:"Volunteers were asked to hand ______ leaflets about recycling to people passing by.",o:["A. in","B. up","C. out","D. off"],a:2,e:"Đáp án C. hand out = phát (tờ rơi, tài liệu)."}
+{p:"DE2",n:"U3-4-5 · Câu 7",q:"The manager asked the technician to ______ the faulty hardware and replace it with a new one.",o:["A. delete","B. remove","C. erase","D. cancel"],a:1,e:"Đáp án B. remove = tháo/gỡ bỏ (vật thể, thiết bị)."}
+{p:"DE2",n:"U3-4-5 · Câu 8",q:"Lan's smartphone screen was broken, so she got her brother ______ it instead of paying for the repair.",o:["A. repair","B. repaired","C. repairing","D. to repair"],a:3,e:"Đáp án D. get + sb + TO V = nhờ ai làm gì (chủ động)."}
+{p:"DE2",n:"U3-4-5 · Câu 9",q:"While the band ______ on stage, the power suddenly went out and the whole hall went dark.",o:["A. was performing","B. performed","C. has performed","D. had been performing"],a:0,e:"Đáp án A. While + quá khứ tiếp diễn, quá khứ đơn (hành động chen vào)."}
+{p:"DE2",n:"U3-4-5 · Câu 10",q:"Mr. Hung ______ in the laboratory since 2018, and he has just invented a new type of battery.",o:["A. is working","B. worked","C. has worked","D. was working"],a:2,e:"Đáp án C. Dấu hiệu “since 2018” → hiện tại hoàn thành."}
+{p:"DE2",n:"U3-4-5 · Câu 11",q:"Last summer, our club ______ a charity concert, and it raised more than 50 million dong.",o:["A. has organised","B. organised","C. organises","D. was organising"],a:1,e:"Đáp án B. “Last summer” là mốc thời gian quá khứ xác định → quá khứ đơn."}
+{p:"DE2",n:"U3-4-5 · Câu 12",q:"My grandmother can't help ______ whenever she hears that old folk song.",o:["A. to cry","B. cry","C. cried","D. crying"],a:3,e:"Đáp án D. can't help + V-ing = không thể kìm được."}
+{p:"DE2",n:"U3-4-5 · Câu 13",q:"The volunteers managed ______ enough money to buy 100 winter coats for poor children.",o:["A. to raise","B. raising","C. raise","D. raised"],a:0,e:"Đáp án A. manage + to V = xoay xở/thành công trong việc gì."}
+{p:"DE2",n:"U3-4-5 · Câu 14",q:"I clearly remember ______ the charger into my bag before leaving, so I'm sure it's in there.",o:["A. to put","B. to putting","C. putting","D. put"],a:2,e:"Đáp án C. remember + V-ing = nhớ là ĐÃ làm gì."}
+{p:"DE2",n:"U3-4-5 · Câu 15",q:"On the way home, Nam stopped ______ a new e-reader because the shop was having a big sale.",o:["A. buying","B. to buy","C. buy","D. bought"],a:1,e:"Đáp án B. stop + to V = dừng lại để làm việc khác."}
+{p:"DE2",n:"U3-4-5 · Câu 16 (Tìm lỗi sai)",q:"The school had (A) its old library repair (B) by local volunteers (C) last summer (D).",o:["A. had","B. repair","C. by local volunteers","D. last summer"],a:1,e:"Đáp án B. Bị động truyền khiến: have + sth + V3/ed → repair phải sửa thành repaired."}
+{p:"DE2",n:"U3-4-5 · Câu 17 (Tìm lỗi sai)",q:"Linh has joined (A) the music club two years (B) ago (C), and she has performed (D) in many shows since then.",o:["A. has joined","B. two years","C. ago","D. has performed"],a:0,e:"Đáp án A. Có “two years ago” → quá khứ đơn: has joined → joined."}
+{p:"DE2",n:"U3-4-5 · Câu 18 (Tìm lỗi sai)",q:"The volunteers spent the weekend cleaning (A) the beach, collecting (B) plastic bottles, and to teach (C) local children (D) about recycling.",o:["A. cleaning","B. collecting","C. to teach","D. local children"],a:2,e:"Đáp án C. Cấu trúc song song: cleaning, collecting, and teaching (to teach → teaching)."}
+{p:"DE2",n:"U3-4-5 · Câu 19 (Tìm lỗi sai)",q:"Everyone was amazing (A) by (B) the speed at which (C) the new processor can handle (D) data.",o:["A. amazing","B. by","C. at which","D. can handle"],a:0,e:"Đáp án A. Cảm xúc của người → be amazed by (amazing → amazed)."}
+{p:"DE2",n:"U3-4-5 · Câu 20 (Tìm lỗi sai)",q:"The number of people who use (A) online banking apps in Vietnam (B) have increased (C) sharply in recent years (D).",o:["A. use","B. in Vietnam","C. have increased","D. in recent years"],a:2,e:"Đáp án C. “The number of + N số nhiều” là chủ ngữ số ít → have increased → has increased."}
+{p:"DE2",n:"U3-4-5 · Câu 21 (Reading)",ps:P_DE2_3D,q:"What is the passage mainly about?",o:["A. The history of factories and the raw materials they use","B. How doctors use artificial limbs to help patients","C. A comparison between cheap and expensive printers","D. How 3D printing works, where it is used and what problems it faces"],a:3,e:"Đáp án D. Ý bao quát cả 4 đoạn: cách hoạt động, ứng dụng, hạn chế và triển vọng."}
+{p:"DE2",n:"U3-4-5 · Câu 22 (Reading)",ps:P_DE2_3D,q:"According to paragraph 1, how is 3D printing different from traditional manufacturing?",o:["A. It uses larger machines than factories.","B. It builds objects by adding material layer by layer.","C. It does not need any digital design.","D. It only works with recycled materials."],a:1,e:"Đáp án B. Đoạn 1: “builds an object layer by layer from a digital design”."}
+{p:"DE2",n:"U3-4-5 · Câu 23 (Reading)",ps:P_DE2_3D,q:"When did 3D printing become affordable for ordinary people?",o:["A. In the early 2010s","B. In the 1980s","C. In the early 1990s","D. In the late 2020s"],a:0,e:"Đáp án A. Đoạn 2: “until the early 2010s, when prices fell sharply”."}
+{p:"DE2",n:"U3-4-5 · Câu 24 (Reading)",ps:P_DE2_3D,q:"The word “sharply” in paragraph 2 is closest in meaning to ______.",o:["A. slightly","B. gradually","C. dramatically","D. occasionally"],a:2,e:"Đáp án C. fell sharply = giảm mạnh ≈ dramatically."}
+{p:"DE2",n:"U3-4-5 · Câu 25 (Reading)",ps:P_DE2_3D,q:"Which of the following is NOT mentioned as a use of 3D printing?",o:["A. making artificial limbs","B. producing clothes for fashion shows","C. printing building models","D. constructing whole houses"],a:1,e:"Đáp án B. Quần áo cho show thời trang không được nhắc đến trong đoạn 2."}
+{p:"DE2",n:"U3-4-5 · Câu 26 (Reading)",ps:P_DE2_3D,q:"The word “which” in paragraph 3 refers to ______.",o:["A. the technology","B. dangerous items","C. some experts","D. people producing dangerous items at home"],a:3,e:"Đáp án D. which thay cho cả mệnh đề trước đó."}
+{p:"DE2",n:"U3-4-5 · Câu 27 (Reading)",ps:P_DE2_3D,q:"It can be inferred from paragraph 3 that 3D printing ______.",o:["A. still has limits that stop it from being used for every purpose","B. has already been banned by many governments","C. is now cheaper in metal than in plastic","D. is considered useless by experts"],a:0,e:"Đáp án A. Máy in kim loại đắt, máy rẻ chất lượng thấp → còn hạn chế."}
+{p:"DE2",n:"U3-4-5 · Câu 28 (Reading)",ps:P_DE2_3D,q:"Which statement would the author probably agree with?",o:["A. 3D printing will stay as expensive as it was in the 1980s.","B. Factories will disappear within a few years.","C. 3D printing will probably become more common as its price and quality improve.","D. Governments should stop people from owning 3D printers."],a:2,e:"Đáp án C. Đoạn 4: khi công nghệ rẻ và đáng tin cậy hơn, nó sẽ thay đổi cách & nơi sản xuất."}
+{p:"DE2",n:"U3-4-5 · Câu 29 (Cloze)",ps:P_DE2_VOL,q:"Điền vào chỗ trống (29): \"Volunteering is (29)______ of the best ways...\"",o:["A. every","B. another","C. one","D. each"],a:2,e:"Đáp án C. Cấu trúc “one of the + so sánh nhất + N số nhiều”."}
+{p:"DE2",n:"U3-4-5 · Câu 30 (Cloze)",ps:P_DE2_VOL,q:"Điền vào chỗ trống (30): \"...Green Summer campaigns, during (30)______ they help build roads...\"",o:["A. which","B. that","C. what","D. whom"],a:0,e:"Đáp án A. Sau giới từ (during) dùng đại từ quan hệ which (chỉ vật)."}
+{p:"DE2",n:"U3-4-5 · Câu 31 (Cloze)",ps:P_DE2_VOL,q:"Điền vào chỗ trống (31): \"(31)______ many people think that volunteers simply give their time for nothing, research shows...\"",o:["A. Despite","B. Although","C. However","D. Because"],a:1,e:"Đáp án B. Although + mệnh đề chỉ sự nhượng bộ."}
+{p:"DE2",n:"U3-4-5 · Câu 32 (Cloze)",ps:P_DE2_VOL,q:"Điền vào chỗ trống (32): \"(32)______, some employers prefer to hire people with volunteering experience.\"",o:["A. Otherwise","B. In contrast","C. In conclusion","D. In addition"],a:3,e:"Đáp án D. In addition (ngoài ra) dùng để bổ sung ý."}
+{p:"DE2",n:"U3-4-5 · Câu 33 (Cloze)",ps:P_DE2_VOL,q:"Điền vào chỗ trống (33): \"...choose one that is (33)______ line with your skills and interests.\"",o:["A. in","B. on","C. at","D. by"],a:0,e:"Đáp án A. Collocation: in line with = phù hợp với."}
+{p:"DE2",n:"U3-4-5 · Câu 34 (Cloze)",ps:P_DE2_ROB,q:"Điền vào chỗ trống (34): \"(34)______ of them can map a room, avoid furniture...\"",o:["A. Almost","B. Most","C. Much","D. Every"],a:1,e:"Đáp án B. Most of them = hầu hết trong số chúng."}
+{p:"DE2",n:"U3-4-5 · Câu 35 (Cloze)",ps:P_DE2_ROB,q:"Điền vào chỗ trống (35): \"...return to their charging station (35)______ their battery is low.\"",o:["A. despite","B. unless","C. whereas","D. whenever"],a:3,e:"Đáp án D. whenever = bất cứ khi nào."}
+{p:"DE2",n:"U3-4-5 · Câu 36 (Cloze)",ps:P_DE2_ROB,q:"Điền vào chỗ trống (36): \"...controlled (36)______ a smartphone app...\"",o:["A. on","B. at","C. via","D. into"],a:2,e:"Đáp án C. controlled via a smartphone app = điều khiển thông qua app."}
+{p:"DE2",n:"U3-4-5 · Câu 37 (Cloze)",ps:P_DE2_ROB,q:"Điền vào chỗ trống (37): \"...a smartphone app, (37)______ means users can set the time...\"",o:["A. which","B. what","C. that","D. it"],a:0,e:"Đáp án A. which thay cho cả mệnh đề phía trước (sau dấu phẩy)."}
+{p:"DE2",n:"U3-4-5 · Câu 38 (Cloze)",ps:P_DE2_ROB,q:"Điền vào chỗ trống (38): \"...cannot completely replace traditional ones (38)______ they often fail to clean stains in corners.\"",o:["A. so","B. because","C. although","D. but"],a:1,e:"Đáp án B. because chỉ lý do."}
+{p:"DE2",n:"U3-4-5 · Câu 39 (Sắp xếp)",q:"a. Hi Tom, my phone keeps saying that its storage space is full. What should I do?\nb. First, delete the apps you no longer use. Then, move your photos to a cloud service.\nc. Thanks a lot! I've done both, and now I have 5 GB of free space.\nd. That's great! Remember to back up your data regularly, too.\ne. Hi Lan. Don't worry, it's a common problem.",o:["A. a-b-e-c-d","B. e-a-b-c-d","C. a-e-b-c-d","D. a-e-c-b-d"],a:2,e:"Đáp án C: a – e – b – c – d."}
+{p:"DE2",n:"U3-4-5 · Câu 40 (Sắp xếp)",q:"Dear Linh,\na. I'm afraid I can't join you on Saturday morning because I have to help my parents move house.\nb. Thank you so much for inviting me to the music festival at the Youth Cultural House.\nc. However, I'd love to come in the afternoon if the programme is still going on then.\nd. Please let me know what time the last performance starts.\ne. Looking forward to hearing from you soon.",o:["A. a-b-c-d-e","B. b-a-c-d-e","C. b-c-a-d-e","D. a-c-b-e-d"],a:1,e:"Đáp án B: b – a – c – d – e."}
+// Tự luận U3-4-5 - Part 1 (Word form)
+{p:"DE2",n:"U3-4-5 · Tự luận P1.1",q:"Supply the correct form of the word: The ______ of this smartphone app takes only a few minutes. (INSTALL)",ans:["installation"],e:"Đáp án: installation (danh từ sau 'The' và trước 'of')."}
+{p:"DE2",n:"U3-4-5 · Tự luận P1.2",q:"Supply the correct form of the word: The concert was so ______ that the audience stood up and cheered for ten minutes. (AMAZE)",ans:["amazing"],e:"Đáp án: amazing (tính từ đuôi -ing mô tả tính chất của buổi hòa nhạc)."}
+{p:"DE2",n:"U3-4-5 · Tự luận P1.3",q:"Supply the correct form of the word: Music is a universal means of ______ between people from different cultures. (COMMUNICATE)",ans:["communication"],e:"Đáp án: communication (danh từ sau giới từ 'of')."}
+{p:"DE2",n:"U3-4-5 · Tự luận P1.4",q:"Supply the correct form of the word: The charity helps ______ children get a good education. (HOME)",ans:["homeless"],e:"Đáp án: homeless (tính từ: không có nhà)."}
+{p:"DE2",n:"U3-4-5 · Tự luận P1.5",q:"Supply the correct form of the word: We still hope to find a ______ to the problem of traffic jams. (SOLVE)",ans:["solution"],e:"Đáp án: solution (danh từ sau 'a', cụm find a solution to)."}
+// Tự luận U3-4-5 - Part 2 (Rewrite)
+{p:"DE2",n:"U3-4-5 · Tự luận P2.1",q:"Rewrite (NO MORE THAN 5 WORDS): I asked my brother to install the new software on my computer. → I got ______ the new software on my computer.",ans:["my brother to install"],e:"Đáp án: my brother to install. Truyền khiến chủ động: get + sb + to V."}
+{p:"DE2",n:"U3-4-5 · Tự luận P2.2",q:"Rewrite (NO MORE THAN 5 WORDS): The company paid a designer to create their logo. → The company had ______ by a designer.",ans:["their logo created"],e:"Đáp án: their logo created. Truyền khiến bị động: have + sth + V3 + by sb."}
+{p:"DE2",n:"U3-4-5 · Tự luận P2.3",q:"Rewrite (NO MORE THAN 5 WORDS): “Why don't you join our volunteer club?” Mai said to me. → Mai suggested ______ our volunteer club.",ans:["my joining","that i join","that i should join","joining"],e:"Đáp án: my joining / that I join (should join)."}
+{p:"DE2",n:"U3-4-5 · Tự luận P2.4",q:"Rewrite (NO MORE THAN 5 WORDS): It is a waste of time to wait for the app to load. → There is no point ______ for the app to load.",ans:["in waiting","waiting"],e:"Đáp án: in waiting (hoặc waiting). There is no point (in) + V-ing."}
+{p:"DE2",n:"U3-4-5 · Tự luận P2.5",q:"Rewrite (NO MORE THAN 5 WORDS): I didn't remember that I had to charge my phone, so it ran out of battery. → I forgot ______ my phone, so it ran out of battery.",ans:["to charge"],e:"Đáp án: to charge. forget + to V = quên không làm việc cần làm."}
+// ========== G10 UNIT 5 (106 câu: Vocab T3/T5/T6 + Reading T1/T2/T3 + Part C Test 50 câu) ==========
+{p:"U5",n:"U5 Vocab T3 · 1",q:"Don’t forget to ______ the time on your digital watch before heading out.",o:["A. make","B. set","C. do","D. take"],a:1,e:"Đáp án B. set the time = cài đặt thời gian."}
+{p:"U5",n:"U5 Vocab T3 · 2",q:"Virtual reality technology never fails to ______ users with its experiences.",o:["A. amaze","B. invent","C. allow","D. change"],a:0,e:"Đáp án A. amaze = làm kinh ngạc."}
+{p:"U5",n:"U5 Vocab T3 · 3",q:"Project management tools help businesses ______ and do tasks effectively.",o:["A. copy","B. express","C. book","D. plan"],a:3,e:"Đáp án D. plan = lên kế hoạch."}
+{p:"U5",n:"U5 Vocab T3 · 4",q:"Cloud storage enables users to ______ and access their files from anywhere with an internet connection.",o:["A. communicate","B. store","C. act","D. charge"],a:1,e:"Đáp án B. store = lưu trữ."}
+{p:"U5",n:"U5 Vocab T3 · 5",q:"The delete function allows users to ______ unwanted files and data.",o:["A. create","B. run","C. remove","D. display"],a:2,e:"Đáp án C. remove = xóa/gỡ bỏ."}
+{p:"U5",n:"U5 Vocab T3 · 6",q:"This robot can help people ______ the dirt on the floor.",o:["A. travel around","B. walk down","C. go down","D. wipe away"],a:3,e:"Đáp án D. wipe away = lau đi."}
+{p:"U5",n:"U5 Vocab T3 · 7",q:"Please ______ a look at this new electric car. It has many new functions for users.",o:["A. do","B. keep","C. take","D. make"],a:2,e:"Đáp án C. take a look at = xem qua."}
+{p:"U5",n:"U5 Vocab T3 · 8",q:"______ new software can improve the functions of your computer.",o:["A. Installing","B. Applying","C. Booking","D. Allowing"],a:0,e:"Đáp án A. Installing new software = cài đặt phần mềm mới."}
+{p:"U5",n:"U5 Vocab T5 · 1",q:"Điền từ phù hợp (daily/exciting/valuable/dimensional/various/driverless/effective/educational): ______ apps have changed the way children learn and interact with technology.",ans:["educational"],e:"Đáp án: Educational (ứng dụng giáo dục)."}
+{p:"U5",n:"U5 Vocab T5 · 2",q:"Điền từ phù hợp: The market offers ______ options for smartphones with different features and prices.",ans:["various"],e:"Đáp án: various (đa dạng, nhiều lựa chọn khác nhau)."}
+{p:"U5",n:"U5 Vocab T5 · 3",q:"Điền từ phù hợp: Online learning has proven to be an ______ way for students to improve their study results.",ans:["effective"],e:"Đáp án: effective (hiệu quả)."}
+{p:"U5",n:"U5 Vocab T5 · 4",q:"Điền từ phù hợp: Nowadays, we rely heavily on our smartphones for ______ tasks and communication.",ans:["daily"],e:"Đáp án: daily (hàng ngày)."}
+{p:"U5",n:"U5 Vocab T5 · 5",q:"Điền từ phù hợp: Three-______ printers have opened up new possibilities in design.",ans:["dimensional"],e:"Đáp án: dimensional (three-dimensional = 3 chiều / 3D)."}
+{p:"U5",n:"U5 Vocab T5 · 6",q:"Điền từ phù hợp: The development of ______ cars aims to develop transportation and reduce accidents.",ans:["driverless"],e:"Đáp án: driverless (xe không người lái)."}
+{p:"U5",n:"U5 Vocab T5 · 7",q:"Điền từ phù hợp: Exploring chatbots can be an ______ experience for users.",ans:["exciting"],e:"Đáp án: exciting (thú vị)."}
+{p:"U5",n:"U5 Vocab T5 · 8",q:"Điền từ phù hợp: The invention of the printing press was a ______ milestone in spreading knowledge and information.",ans:["valuable"],e:"Đáp án: valuable (có giá trị)."}
+{p:"U5",n:"U5 Vocab T6 · 1 (Word Form)",q:"The smartphone offers a practical ______ for organising daily tasks and appointments. (SOLVE)",ans:["solution"],e:"Đáp án: solution (n - giải pháp)."}
+{p:"U5",n:"U5 Vocab T6 · 2 (Word Form)",q:"The computer’s ______ allows for smooth and fast performance. (PROCESS)",ans:["processor"],e:"Đáp án: processor (n - bộ xử lý)."}
+{p:"U5",n:"U5 Vocab T6 · 3 (Word Form)",q:"______ cars are becoming more common as technology advances. (DRIVER)",ans:["driverless"],e:"Đáp án: driverless (adj - không người lái)."}
+{p:"U5",n:"U5 Vocab T6 · 4 (Word Form)",q:"Cloud ______ provides a convenient way to access your files from anywhere. (STORE)",ans:["storage"],e:"Đáp án: storage (n - sự lưu trữ)."}
+{p:"U5",n:"U5 Vocab T6 · 5 (Word Form)",q:"The new medicine has proven to be ______ in treating the common cold. (EFFECT)",ans:["effective"],e:"Đáp án: effective (adj - hiệu quả)."}
+{p:"U5",n:"U5 Vocab T6 · 6 (Word Form)",q:"Online shopping is ______ to purchase goods from the comfort of your home. (CONVENIENCE)",ans:["convenient"],e:"Đáp án: convenient (adj - thuận tiện)."}
+{p:"U5",n:"U5 Vocab T6 · 7 (Word Form)",q:"It is easier to ______ instantly through messaging apps. (COMMUNICATION)",ans:["communicate"],e:"Đáp án: communicate (v - giao tiếp)."}
+{p:"U5",n:"U5 Vocab T6 · 8 (Word Form)",q:"The advancement of medical ______ has greatly improved patient care. (EQUIP)",ans:["equipment"],e:"Đáp án: equipment (n - thiết bị)."}
+{p:"U5",n:"U5 Vocab T6 · 9 (Word Form)",q:"The language learning app is ______ for practising vocabulary and grammar. (USE)",ans:["useful"],e:"Đáp án: useful (adj - hữu ích)."}
+{p:"U5",n:"U5 Vocab T6 · 10 (Word Form)",q:"The ______ of the internet has revolutionized the way we communicate and access information. (INVENT)",ans:["invention"],e:"Đáp án: invention (n - phát minh)."}
+{p:"U5",n:"U5 Reading T1 · 1",ps:P_U5_R1,q:"Chọn từ điền vào chỗ trống (1):",o:["A. for example","B. therefore","C. however","D. otherwise"],a:0,e:"Đáp án A. for example = ví dụ như."}
+{p:"U5",n:"U5 Reading T1 · 2",ps:P_U5_R1,q:"Chọn từ điền vào chỗ trống (2):",o:["A. on","B. in","C. up","D. from"],a:2,e:"Đáp án C. wake sb up = đánh thức ai dậy."}
+{p:"U5",n:"U5 Reading T1 · 3",ps:P_U5_R1,q:"Chọn từ điền vào chỗ trống (3):",o:["A. create","B. to create","C. created","D. creating"],a:3,e:"Đáp án D. include + V-ing."}
+{p:"U5",n:"U5 Reading T1 · 4",ps:P_U5_R1,q:"Chọn từ điền vào chỗ trống (4):",o:["A. which","B. whose","C. who","D. that"],a:1,e:"Đáp án B. whose + N (chỉ sự sở hữu: thuật toán của chiếc gối)."}
+{p:"U5",n:"U5 Reading T1 · 5",ps:P_U5_R1,q:"Chọn từ điền vào chỗ trống (5):",o:["A. Meanwhile","B. Although","C. Not only","D. Despite"],a:0,e:"Đáp án A. Meanwhile = trong khi đó."}
+{p:"U5",n:"U5 Reading T1 · 6",ps:P_U5_R1,q:"Chọn từ điền vào chỗ trống (6):",o:["A. Designing","B. Design","C. To design","D. Designed"],a:3,e:"Đáp án D. Rút gọn bị động: Designed to watch over..."}
+{p:"U5",n:"U5 Reading T1 · 7",ps:P_U5_R1,q:"Chọn từ điền vào chỗ trống (7):",o:["A. in","B. on","C. at","D. of"],a:2,e:"Đáp án C. at night = vào ban đêm."}
+{p:"U5",n:"U5 Reading T1 · 8",ps:P_U5_R1,q:"Chọn từ điền vào chỗ trống (8):",o:["A. to","B. if","C. for","D. or"],a:1,e:"Đáp án B. let them know if = báo cho họ biết nếu/liệu..."}
+{p:"U5",n:"U5 Reading T1 · 9",ps:P_U5_R1,q:"Chọn từ điền vào chỗ trống (9):",o:["A. forms","B. stages","C. funds","D. houses"],a:1,e:"Đáp án B. in earlier stages of development = ở giai đoạn phát triển sớm hơn."}
+{p:"U5",n:"U5 Reading T1 · 10",ps:P_U5_R1,q:"Chọn từ điền vào chỗ trống (10):",o:["A. improved","B. improving","C. to improving","D. to improve"],a:3,e:"Đáp án D. be aimed to V = nhằm mục đích làm gì."}
+{p:"U5",n:"U5 Reading T2 · 1",ps:P_U5_R2,q:"Radar technology was developed before World War II.",o:["A. True (T)","B. False (F)","C. Not Given (NG)"],a:0,e:"Đáp án T. “developed just before World War II”."}
+{p:"U5",n:"U5 Reading T2 · 2",ps:P_U5_R2,q:"Radar is primarily used for tracking planes by air traffic controllers.",o:["A. True (T)","B. False (F)","C. Not Given (NG)"],a:0,e:"Đáp án T. “Radar is still used as the primary system for air traffic controllers to track planes in the sky.”"}
+{p:"U5",n:"U5 Reading T2 · 3",ps:P_U5_R2,q:"Ships use lidar to avoid accidents in foggy conditions.",o:["A. True (T)","B. False (F)","C. Not Given (NG)"],a:1,e:"Đáp án F. Tàu thuyền dùng RADAR, không phải lidar."}
+{p:"U5",n:"U5 Reading T2 · 4",ps:P_U5_R2,q:"Lidar uses radio waves to detect nearby objects.",o:["A. True (T)","B. False (F)","C. Not Given (NG)"],a:1,e:"Đáp án F. Lidar dùng tia laser thay vì sóng vô tuyến."}
+{p:"U5",n:"U5 Reading T2 · 5",ps:P_U5_R2,q:"Radar and lidar systems have always been lightweight and affordable.",o:["A. True (T)","B. False (F)","C. Not Given (NG)"],a:1,e:"Đáp án F. Bài nói chúng từng nặng và đắt (heavy and expensive)."}
+{p:"U5",n:"U5 Reading T2 · 6",ps:P_U5_R2,q:"Lidar provides less detailed images than radar does.",o:["A. True (T)","B. False (F)","C. Not Given (NG)"],a:2,e:"Đáp án NG. Bài không so sánh trực tiếp độ chi tiết của lidar với radar."}
+{p:"U5",n:"U5 Reading T2 · 7",ps:P_U5_R2,q:"Heavier drones need more battery power to operate.",o:["A. True (T)","B. False (F)","C. Not Given (NG)"],a:0,e:"Đáp án T. “heavier drones require more battery power to operate”."}
+{p:"U5",n:"U5 Reading T2 · 8",ps:P_U5_R2,q:"The development of radar and lidar devices for self-driving cars has discouraged research in obstacle sensors.",o:["A. True (T)","B. False (F)","C. Not Given (NG)"],a:2,e:"Đáp án NG (theo đáp án gốc trong file)."}
+{p:"U5",n:"U5 Reading T2 · 9",ps:P_U5_R2,q:"Small and energy-efficient radar and lidar devices could help drones avoid obstacles.",o:["A. True (T)","B. False (F)","C. Not Given (NG)"],a:0,e:"Đáp án T. Đoạn cuối xác nhận điều này."}
+{p:"U5",n:"U5 Reading T2 · 10",ps:P_U5_R2,q:"Drones face a “see-and-avoid” problem due to their lack of eyes.",o:["A. True (T)","B. False (F)","C. Not Given (NG)"],a:0,e:"Đáp án T. “because drones don’t have eyes, the detect-and-avoid problem”."}
+{p:"U5",n:"U5 Reading T3 · 1",ps:P_U5_R3,q:"Which of the following can be the best title for the passage?",o:["A. The Evolution of Mobile Phones","B. The Rise of Internet Users","C. Predictions about Future Mobile Phones","D. The Popularity of Smart Wearables"],a:2,e:"Đáp án C. Predictions about Future Mobile Phones."}
+{p:"U5",n:"U5 Reading T3 · 2",ps:P_U5_R3,q:"The word “anticipate” in paragraph 1 is closest in meaning to ______.",o:["A. ignore","B. predict","C. remind","D. work"],a:1,e:"Đáp án B. anticipate = dự đoán ≈ predict."}
+{p:"U5",n:"U5 Reading T3 · 3",ps:P_U5_R3,q:"According to experts, which types of devices are expected to be sold as much as mobile phones?",o:["A. laptops","B. smart refrigerators","C. smartwatches and smart wearables","D. gaming consoles"],a:2,e:"Đáp án C. smartwatches and smart wearables."}
+{p:"U5",n:"U5 Reading T3 · 4",ps:P_U5_R3,q:"How many mobile phones might consumers own in the future?",o:["A. None","B. One","C. Two or more","D. Three"],a:2,e:"Đáp án C. “two mobile phones or more”."}
+{p:"U5",n:"U5 Reading T3 · 5",ps:P_U5_R3,q:"The word “accomplished” in paragraph 2 is closest in meaning to ______.",o:["A. banned","B. destroyed","C. used","D. achieved"],a:3,e:"Đáp án D. accomplished = hoàn thành/đạt được ≈ achieved."}
+{p:"U5",n:"U5 Reading T3 · 6",ps:P_U5_R3,q:"What are the most important features of future mobile phones?",o:["A. holographic displays","B. flexible frames","C. educational tools","D. eco-friendly features"],a:3,e:"Đáp án D. “and most importantly, eco-friendly smartphones”."}
+{p:"U5",n:"U5 Reading T3 · 7",ps:P_U5_R3,q:"How might the design of mobile phones change in the future?",o:["A. Mobile phones will only come in one size and shape.","B. Mobile phones will look exactly the same as they do now.","C. Mobile phones will only have eco-friendly designs.","D. Mobile phones might come in different shapes and sizes."],a:3,e:"Đáp án D. “in different shapes and sizes”."}
+{p:"U5",n:"U5 Reading T3 · 8",ps:P_U5_R3,q:"The word “it” in paragraph 2 refers to ______.",o:["A. mobile phone","B. rectangular","C. design","D. topic"],a:0,e:"Đáp án A. it = mobile phone."}
+{p:"U5",n:"U5 Reading T3 · 9",ps:P_U5_R3,q:"Why is a smartphone considered a companion device?",o:["A. Because it is a small device.","B. Because it is used for making phone calls.","C. Because it is inspired by human behaviors.","D. Because it is meant to replace all other electronic devices."],a:2,e:"Đáp án C. “inspired by human behaviours”."}
+{p:"U5",n:"U5 Reading T3 · 10",ps:P_U5_R3,q:"According to the passage, which of the following is NOT true?",o:["A. The number of people using the internet and phones will double by 2025.","B. There might be more smartphone designs in the future.","C. Smartphones are inspired by human behaviours.","D. Smartphones do not have an impact on people’s feeling."],a:3,e:"Đáp án D. Bài nói tâm trạng thay đổi khi điện thoại tốt hoặc bị hỏng."}
+{p:"U5",n:"U5 Test · Câu 5",q:"The robot vacuum has a button to ______ the time for cleaning.",o:["A. install","B. make","C. put","D. set"],a:3,e:"Đáp án D. set the time = cài đặt thời gian."}
+{p:"U5",n:"U5 Test · Câu 6",q:"______ robots to perform daily tasks makes our lives become more convenient.",o:["A. Using","B. To using","C. To used","D. Use"],a:0,e:"Đáp án A. Danh động từ (V-ing) làm chủ ngữ."}
+{p:"U5",n:"U5 Test · Câu 7",q:"In the laboratory, scientists collect data and do ______ using advanced equipment.",o:["A. programmes","B. experiments","C. software","D. devices"],a:1,e:"Đáp án B. do experiments = làm thí nghiệm."}
+{p:"U5",n:"U5 Test · Câu 8",q:"It’s necessary ______ factors like the screen size and the battery before you decide ______ a computer.",o:["A. to consider/ buying","B. considering/ buying","C. to consider/ to buy","D. considering/ to buy"],a:2,e:"Đáp án C. It is necessary + to V; decide + to V."}
+{p:"U5",n:"U5 Test · Câu 9",q:"Over the past few years, the invention of the Internet ______ the way we communicate with others.",o:["A. has completely changed","B. completely has changed","C. completely changes","D. will completely change"],a:0,e:"Đáp án A. Over the past few years → hiện tại hoàn thành (trạng từ đứng giữa has và V3)."}
+{p:"U5",n:"U5 Test · Câu 10",q:"The e-reader is an effective device for book lovers because it enables them ______ thousands of books on it.",o:["A. to storing","B. to store","C. storing","D. store"],a:1,e:"Đáp án B. enable sb + to V."}
+{p:"U5",n:"U5 Test · Câu 11",q:"I enjoy ______ language games on the Internet to improve my language skills.",o:["A. to play","B. play","C. to playing","D. playing"],a:3,e:"Đáp án D. enjoy + V-ing."}
+{p:"U5",n:"U5 Test · Câu 12",q:"She is an excellent designer, ______ is able to create various computer programmes.",o:["A. who","B. which","C. when","D. that"],a:0,e:"Đáp án A. MĐQH không xác định chỉ người → who."}
+{p:"U5",n:"U5 Test · Câu 13",q:"With the invention of 3D printing, we can now create physical objects with different designs and materials ______.",o:["A. effect","B. effective","C. effectively","D. ineffectively"],a:2,e:"Đáp án C. Trạng từ bổ nghĩa cho động từ create → effectively."}
+{p:"U5",n:"U5 Test · Câu 14",q:"In the field of computer science, ______ significant developments, there is still much more to discover.",o:["A. due","B. despite","C. because of","D. in spite"],a:1,e:"Đáp án B. despite + cụm danh từ = mặc dù."}
+{p:"U5",n:"U5 Test · Câu 15",q:"Thanks to the Internet, we can find solutions ______ various problems with just a few clicks.",o:["A. on","B. for","C. of","D. to"],a:3,e:"Đáp án D. find solutions to = tìm giải pháp cho."}
+{p:"U5",n:"U5 Test · Câu 16",q:"Since this robot ______, it ______ an essential device for daily tasks, and I can’t imagine life without it.",o:["A. invented/ became","B. invented/ has become","C. was invented/ has become","D. was invented/ became"],a:2,e:"Đáp án C. Since + QKĐ bị động (was invented), HTHT (has become)."}
+{p:"U5",n:"U5 Test · Câu 17",q:"The high ______ speed of this computer allows it to run more quickly.",o:["A. process","B. processor","C. proceed","D. processing"],a:1,e:"Đáp án B. processor speed = tốc độ bộ xử lý."}
+{p:"U5",n:"U5 Test · Câu 18",q:"I ______ installing new software on my laptop.",o:["A. have just finished","B. just have finished","C. just finished","D. just finish"],a:0,e:"Đáp án A. have just finished."}
+{p:"U5",n:"U5 Test · Câu 19",q:"It is very useful and convenient ______ with educational apps on my phone because I can study anytime and anywhere.",o:["A. to learning","B. learning","C. to learn","D. learn"],a:2,e:"Đáp án C. It is + adj + to V."}
+{p:"U5",n:"U5 Test · Câu 20",q:"Van: “Can you show me how to use this new educational app?” – Hoa: “______, I’d be happy to show you how it works.”",o:["A. Certainly","B. Not sure","C. Maybe","D. Of course not"],a:0,e:"Đáp án A. Certainly = chắc chắn rồi."}
+{p:"U5",n:"U5 Test · Câu 21",q:"Minh: “______ a reliable robot vacuum for cleaning my apartment?” – Phong: “Sure! I’ve been using the EF Robot Vacuum.”",o:["A. Can you tell me know","B. Can you advise","C. Can you please recommend","D. Can you show me know"],a:2,e:"Đáp án C. Can you please recommend... = bạn có thể gợi ý... không?"}
+{p:"U5",n:"U5 Test · Câu 22 (CLOSEST)",q:"Many inventions, like robots and AI, have <u>amazed</u> us with their great features.",o:["A. surprised","B. affected","C. bored","D. enabled"],a:0,e:"Đáp án A. amazed ≈ surprised (làm kinh ngạc)."}
+{p:"U5",n:"U5 Test · Câu 23 (CLOSEST)",q:"The invention of this new medical <u>device</u> will help doctors to diagnose diseases more accurately and efficiently.",o:["A. laboratory","B. furniture","C. experiment","D. equipment"],a:3,e:"Đáp án D. device ≈ equipment (thiết bị)."}
+{p:"U5",n:"U5 Test · Câu 24 (OPPOSITE)",q:"Online shopping is a <u>convenient</u> way of shopping, enabling people to order products from the comfort of their homes.",o:["A. useful","B. unsuitable","C. available","D. invaluable"],a:1,e:"Đáp án B. convenient >< unsuitable (không phù hợp/bất tiện)."}
+{p:"U5",n:"U5 Test · Câu 25 (OPPOSITE)",q:"The latest mobile device has impressive features that <u>enable</u> users to do multiple tasks at the same time.",o:["A. prevent","B. refuse","C. allow","D. approve"],a:0,e:"Đáp án A. enable (cho phép) >< prevent (ngăn cản)."}
+{p:"U5",n:"U5 Test · Câu 26 (Lỗi sai)",q:"Smartphones and laptops play an important part (A) in our lives because (B) they allow us stay (C) connected with others easily (D).",o:["A. part","B. because","C. stay","D. easily"],a:2,e:"Đáp án C. allow sb + TO V → stay sửa thành to stay."}
+{p:"U5",n:"U5 Test · Câu 27 (Lỗi sai)",q:"I am considering buying (A) a new smartphone but (B) my current one (C) is starting to slow down (D).",o:["A. buying","B. but","C. one","D. to slow down"],a:1,e:"Đáp án B. Mối quan hệ nguyên nhân → but sửa thành because."}
+{p:"U5",n:"U5 Test · Câu 28 (Lỗi sai)",q:"Since we start (A) using the robot vacuum, cleaning (B) the house has become (C) much easier (D) and more efficient.",o:["A. start","B. cleaning","C. has become","D. easier"],a:0,e:"Đáp án A. Mệnh đề sau Since chia quá khứ đơn → start sửa thành started."}
+{p:"U5",n:"U5 Test · Câu 29 (Cloze)",ps:P_U5_C_CLOZE,q:"Chọn từ điền vào chỗ trống (29):",o:["A. take","B. make","C. drink","D. have"],a:0,e:"Đáp án A. take medicine = uống thuốc."}
+{p:"U5",n:"U5 Test · Câu 30 (Cloze)",ps:P_U5_C_CLOZE,q:"Chọn từ điền vào chỗ trống (30):",o:["A. independence","B. independently","C. dependently","D. depend"],a:1,e:"Đáp án B. Trạng từ bổ nghĩa cho động từ live → independently."}
+{p:"U5",n:"U5 Test · Câu 31 (Cloze)",ps:P_U5_C_CLOZE,q:"Chọn từ điền vào chỗ trống (31):",o:["A. however","B. therefore","C. because","D. and"],a:3,e:"Đáp án D. and nối hai mệnh đề bổ sung."}
+{p:"U5",n:"U5 Test · Câu 32 (Cloze)",ps:P_U5_C_CLOZE,q:"Chọn từ điền vào chỗ trống (32):",o:["A. which","B. who","C. whose","D. when"],a:0,e:"Đáp án A. which thay cho danh từ chỉ vật (Robots)."}
+{p:"U5",n:"U5 Test · Câu 33 (Cloze)",ps:P_U5_C_CLOZE,q:"Chọn từ điền vào chỗ trống (33):",o:["A. another","B. every","C. a","D. much"],a:2,e:"Đáp án C. a litter box (danh từ đếm được số ít)."}
+{p:"U5",n:"U5 Test · Câu 34 (Reading)",ps:P_U5_C_R1,q:"Which of the following can be the best title for the passage?",o:["A. The Future of 3D Printing Technology","B. The Impact of 3D Printing Technology","C. The Introduction of 3D Printing Technology","D. The Advantages of 3D Printing Technology"],a:1,e:"Đáp án B. The Impact of 3D Printing Technology."}
+{p:"U5",n:"U5 Test · Câu 35 (Reading)",ps:P_U5_C_R1,q:"The word “their” in paragraph 3 refers to ______.",o:["A. objects’","B. processes’","C. manufacturers’","D. stages’"],a:2,e:"Đáp án C. their = manufacturers’."}
+{p:"U5",n:"U5 Test · Câu 36 (Reading)",ps:P_U5_C_R1,q:"The word “alter” in paragraph 4 is closest in meaning to ______.",o:["A. remain","B. change","C. keep","D. develop"],a:1,e:"Đáp án B. alter = thay đổi ≈ change."}
+{p:"U5",n:"U5 Test · Câu 37 (Reading)",ps:P_U5_C_R1,q:"According to paragraph 4, what is TRUE about the impact of 3D printing on global production networks?",o:["A. It could result in reduced international trade.","B. It could lead to a decline in the use of digital model data.","C. It might encourage countries to invest more in logistics and warehousing.","D. It might have negative effects on the existing production networks."],a:3,e:"Đáp án D. Có thể tác động tiêu cực đến chuỗi sản xuất, kho vận và việc làm hiện có."}
+{p:"U5",n:"U5 Test · Câu 38 (Reading)",ps:P_U5_C_R1,q:"What can be inferred about the potential effects of 3D printing on manufacturing?",o:["A. The impacts of 3D printing on manufacturing are uncertain and unserious.","B. 3D printing has the potential to greatly reduce production costs.","C. 3D printing will not affect the traditional stages of production in manufacturing.","D. 3D printing is primarily used for producing digital model data."],a:1,e:"Đáp án B. Đoạn 3: significantly reduce the production cost."}
+{p:"U5",n:"U5 Test · Câu 39 (Reading)",ps:P_U5_C_R2,q:"Which of the following can be the best title for the passage?",o:["A. The Impact of Sleep Habits on Technology Usage","B. The Benefits of Using E-readers Before Bedtime","C. The Impact of Technology on Sleep Patterns","D. The Reasons Why People Suffer from Lack of Sleep"],a:2,e:"Đáp án C. The Impact of Technology on Sleep Patterns."}
+{p:"U5",n:"U5 Test · Câu 40 (Reading)",ps:P_U5_C_R2,q:"The word “culprit” in paragraph 1 is closest in meaning to ______.",o:["A. cause","B. effect","C. harm","D. advantage"],a:0,e:"Đáp án A. culprit (thủ phạm/nguyên nhân) ≈ cause."}
+{p:"U5",n:"U5 Test · Câu 41 (Reading)",ps:P_U5_C_R2,q:"The word “they” in paragraph 2 refers to ______.",o:["A. video games","B. devices","C. tablets","D. smartphones"],a:1,e:"Đáp án B. they = these devices."}
+{p:"U5",n:"U5 Test · Câu 42 (Reading)",ps:P_U5_C_R2,q:"According to paragraph 3, how does light exposure affect sleep and the body clock?",o:["A. It increases melatonin production, leading to better sleep.","B. It makes the production of melatonin happen earlier.","C. It prevents the production of melatonin, delaying sleep.","D. It has no effect on sleep patterns."],a:2,e:"Đáp án C. Ánh sáng ức chế melatonin, làm trì hoãn giấc ngủ."}
+{p:"U5",n:"U5 Test · Câu 43 (Reading)",ps:P_U5_C_R2,q:"The word “inhibit” in paragraph 3 is closest in meaning to ______.",o:["A. increase","B. prevent","C. encourage","D. support"],a:1,e:"Đáp án B. inhibit (ức chế/ngăn cản) ≈ prevent."}
+{p:"U5",n:"U5 Test · Câu 44 (Reading)",ps:P_U5_C_R2,q:"According to paragraph 4, how can individuals reduce the impact of light emitting electronic devices on their sleep?",o:["A. avoid using any electronic devices before bedtime.","B. rely on applications that increase the amount of blue light.","C. use light-emitting e-readers with reduced brightness.","D. read physical books or e-readers that don’t emit light."],a:3,e:"Đáp án D. Đọc sách giấy hoặc máy đọc sách không phát sáng."}
+{p:"U5",n:"U5 Test · Câu 45 (Reading)",ps:P_U5_C_R2,q:"Which of the following can be inferred about melatonin production?",o:["A. Melatonin production starts increasing around midnight for most people.","B. Light exposure in the evening delays melatonin production.","C. Melatonin production is not influenced by light exposure.","D. Light-emitting smartphones are the main factor affecting melatonin production."],a:1,e:"Đáp án B. Tiếp xúc ánh sáng buổi tối làm chậm quá trình tiết melatonin."}
+{p:"U5",n:"U5 Test · Câu 46",q:"Learning a new language through language games is very exciting.",o:["A. I find it uninteresting to learn a new language through language games.","B. It’s interesting to learn a new language through language games.","C. Learning a new language through language games makes me feel bored.","D. Language games allow me to learn a new language easily."],a:1,e:"Đáp án B. It’s interesting to learn a new language through language games."}
+{p:"U5",n:"U5 Test · Câu 47",q:"Having more RAM in the computer enables us to run multiple tasks at the same time.",o:["A. Having more RAM in the computer is useful for running multiple tasks at the same time.","B. Having more RAM in the computer makes it uneasy to run multiple tasks at the same time.","C. Running multiple tasks at the same time requires less RAM in the computer.","D. Running multiple tasks at the same time is one of the drawbacks of having more RAM in the computer."],a:0,e:"Đáp án A. enable sb to V = be useful for V-ing."}
+{p:"U5",n:"U5 Test · Câu 48",q:"I started using my smartphone when I was at secondary school.",o:["A. I have used my smartphone for I was at secondary school.","B. I have used my smartphone since I was at secondary school.","C. I used my smartphone since I was at secondary school.","D. I have started using my smartphone since I studied at secondary school."],a:1,e:"Đáp án B. started + when → have/has V3 + since."}
+{p:"U5",n:"U5 Test · Câu 49",q:"The Internet has made various educational resources available. This makes learning more convenient for students.",o:["A. The Internet has made various educational resources available, but it makes learning more convenient for students.","B. The Internet has made various educational resources available because of making learning more convenient for students.","C. The Internet has made various educational resources available, making learning more convenient for students.","D. The Internet has made various educational resources available despite making learning more convenient for students."],a:2,e:"Đáp án C. Rút gọn mệnh đề chỉ kết quả bằng V-ing (, making...)."}
+{p:"U5",n:"U5 Test · Câu 50",q:"My mom was amazed by the helpful chatbot. It helped her find the right product.",o:["A. My mom was amazed by the helpful chatbot which helped her find the right product.","B. My mom was amazed by the helpful chatbot who helped her find the right product.","C. My mom was amazed by the helpful chatbot because of helping her find the right product.","D. My mom was amazed by the helpful chatbot; therefore, it helped her find the right product."],a:0,e:"Đáp án A. Đại từ quan hệ chỉ vật: which."}
+{p:"NC2",n:"NC2 · Câu 1",q:"The orchestra’s final piece was so moving that several people in the audience were brought ______ tears.",o:["A. in","B. into","C. to","D. with"],a:2,e:"Đáp án C. bring sb to tears = làm ai xúc động đến rơi nước mắt."}
+{p:"NC2",n:"NC2 · Câu 2",q:"It took the research team three years to ______ a working prototype of the driverless bus.",o:["A. evolve","B. develop","C. progress","D. grow"],a:1,e:"Đáp án B. develop a prototype = phát triển/chế tạo mẫu thử."}
+{p:"NC2",n:"NC2 · Câu 3",q:"The volunteers were dressed ______ bright green T-shirts so that the children could easily recognise them.",o:["A. with","B. on","C. by","D. in"],a:3,e:"Đáp án D. be dressed in + quần áo/màu sắc."}
+{p:"NC2",n:"NC2 · Câu 4",q:"The charity’s success is largely attributable ______ the dedication of its young volunteers.",o:["A. for","B. with","C. to","D. from"],a:2,e:"Đáp án C. attributable to = có thể quy cho, nhờ vào."}
+{p:"NC2",n:"NC2 · Câu 5",q:"Her voice is so ______ that she can sing rock, folk and opera with equal ease.",o:["A. versatile","B. various","C. flexible","D. diverse"],a:0,e:"Đáp án A. versatile = đa năng, làm tốt nhiều thể loại."}
+{p:"NC2",n:"NC2 · Câu 6",q:"Could you take a look ______ my essay before I send it to the teacher?",o:["A. on","B. at","C. for","D. into"],a:1,e:"Đáp án B. take a look at = xem qua."}
+{p:"NC2",n:"NC2 · Câu 7",q:"It is almost impossible to ______ the difference between a real violin and a high-quality digital imitation.",o:["A. say","B. talk","C. tell","D. speak"],a:2,e:"Đáp án C. tell the difference = phân biệt sự khác nhau."}
+{p:"NC2",n:"NC2 · Câu 8",q:"The manager has had the technicians ______ the server three times this month, yet it keeps crashing.",o:["A. to check","B. checked","C. checking","D. check"],a:3,e:"Đáp án D. have + sb + V (nguyên mẫu)."}
+{p:"NC2",n:"NC2 · Câu 9",q:"This is the first time I ______ in a driverless car, and I must say I am impressed.",o:["A. ride","B. rode","C. have ridden","D. was riding"],a:2,e:"Đáp án C. This is the first time + S + have/has + V3."}
+{p:"NC2",n:"NC2 · Câu 10",q:"The robot ______ the living room when the doorbell rang, so it suddenly stopped.",o:["A. cleaned","B. was cleaning","C. has cleaned","D. had cleaned"],a:1,e:"Đáp án B. Hành động đang diễn ra (QKTD) bị cắt ngang (QKĐ)."}
+{p:"NC2",n:"NC2 · Câu 11",q:"I ______ my new tablet for only two weeks, but the battery has already started to run out quickly.",o:["A. have had","B. had","C. was having","D. am having"],a:0,e:"Đáp án A. for two weeks → hiện tại hoàn thành (have không dùng tiếp diễn)."}
+{p:"NC2",n:"NC2 · Câu 12",q:"She suggested ______ the concert until next month because the lead singer was ill.",o:["A. to postpone","B. postpone","C. postponed","D. postponing"],a:3,e:"Đáp án D. suggest + V-ing."}
+{p:"NC2",n:"NC2 · Câu 13",q:"We were made ______ the dialogue five times by our teacher.",o:["A. practise","B. to practise","C. practising","D. practised"],a:1,e:"Đáp án B. Bị động của make sb V là be made to V."}
+{p:"NC2",n:"NC2 · Câu 14",q:"I’ll never forget ______ the first robot at the science fair; it danced and sang for us.",o:["A. to see","B. see","C. seeing","D. saw"],a:2,e:"Đáp án C. forget + V-ing = không bao giờ quên đã thấy."}
+{p:"NC2",n:"NC2 · Câu 15",q:"We regret ______ you that the charity concert has been cancelled due to bad weather.",o:["A. to inform","B. informing","C. informed","D. inform"],a:0,e:"Đáp án A. regret + to V = lấy làm tiếc phải thông báo."}
+{p:"NC2",n:"NC2 · Câu 16 (Lỗi sai)",q:"Despite (A) of (B) the heavy rain, thousands of fans turned up (C) to watch (D) the open-air concert.",o:["A. Despite","B. of","C. turned up","D. to watch"],a:1,e:"Đáp án B. Despite không đi với of (bỏ of)."}
+{p:"NC2",n:"NC2 · Câu 17 (Lỗi sai)",q:"Neither the volunteers nor the organiser were (A) aware that the event had been (B) moved to another (C) venue (D).",o:["A. were","B. had been","C. another","D. venue"],a:0,e:"Đáp án A. Neither... nor... chia theo chủ ngữ gần nhất (the organiser) → was."}
+{p:"NC2",n:"NC2 · Câu 18 (Lỗi sai)",q:"The company, who (A) was founded by two students, has (B) developed a chatbot that (C) answers customers’ questions in real time (D).",o:["A. who","B. has","C. that","D. answers"],a:0,e:"Đáp án A. Thay cho công ty (vật) trong MĐQH không xác định phải là which."}
+{p:"NC2",n:"NC2 · Câu 19 (Lỗi sai)",q:"Volunteers are required (A) to be punctual (B), responsibility (C) and friendly (D) to everyone.",o:["A. are required","B. punctual","C. responsibility","D. friendly"],a:2,e:"Đáp án C. Cấu trúc song song tính từ → responsible."}
+{p:"NC2",n:"NC2 · Câu 20 (Lỗi sai)",q:"The students were made (A) stay (B) after class to clean (C) the music room as a punishment (D).",o:["A. were made","B. stay","C. to clean","D. as a punishment"],a:1,e:"Đáp án B. be made to stay."}
+{p:"NC2",n:"NC2 · Câu 21 (Reading)",ps:P_NC_STREAM,q:"What is the main idea of the passage?",o:["A. Streaming services are the greatest invention in the history of music.","B. Musicians should stop using big music platforms.","C. Streaming has made music more convenient for listeners but has created money problems and debates for artists.","D. Physical albums will soon return as the main way of listening."],a:2,e:"Đáp án C. Tiện cho người nghe nhưng tạo vấn đề thu nhập & tranh luận cho nghệ sĩ."}
+{p:"NC2",n:"NC2 · Câu 22 (Reading)",ps:P_NC_STREAM,q:"According to paragraph 1, what do streaming services do?",o:["A. They deliver music over the internet instead of selling it as a product.","B. They sell physical copies at lower prices.","C. They produce albums for unknown artists.","D. They replace smartphones with new devices."],a:0,e:"Đáp án A. Đoạn 1: deliver music over the internet instead of selling it as a product."}
+{p:"NC2",n:"NC2 · Câu 23 (Reading)",ps:P_NC_STREAM,q:"The phrase “a hidden cost” in paragraph 2 refers to ______.",o:["A. the monthly fee that listeners pay","B. the price of a smartphone","C. the cost of the software that suggests songs","D. the very small amount of money musicians earn from each play"],a:3,e:"Đáp án D. Khoản tiền rất nhỏ nghệ sĩ nhận được mỗi lượt nghe."}
+{p:"NC2",n:"NC2 · Câu 24 (Reading)",ps:P_NC_STREAM,q:"The word “compensate” in paragraph 3 is closest in meaning to ______.",o:["A. complain about","B. make up for a loss","C. compete with","D. give up on"],a:1,e:"Đáp án B. compensate ≈ make up for a loss (bù đắp thiệt hại)."}
+{p:"NC2",n:"NC2 · Câu 25 (Reading)",ps:P_NC_STREAM,q:"The word “them” in paragraph 3 refers to ______.",o:["A. well-known performers","B. fans","C. lesser-known artists","D. big platforms"],a:2,e:"Đáp án C. them = lesser-known artists."}
+{p:"NC2",n:"NC2 · Câu 26 (Reading)",ps:P_NC_STREAM,q:"Which of the following is NOT mentioned as a way some artists respond to low streaming income?",o:["A. starting their own record companies","B. relying on donations from fans","C. teaching music","D. selling music directly to supporters"],a:0,e:"Đáp án A. Không nhắc đến việc lập hãng thu âm riêng."}
+{p:"NC2",n:"NC2 · Câu 27 (Reading)",ps:P_NC_STREAM,q:"It can be inferred from paragraph 3 that artists who sell directly to their supporters ______.",o:["A. are more famous than other artists","B. no longer make music","C. receive money from record companies","D. earn fairer pay but reach fewer listeners"],a:3,e:"Đáp án D. accepting a smaller audience in exchange for fairer pay."}
+{p:"NC2",n:"NC2 · Câu 28 (Reading)",ps:P_NC_STREAM,q:"Which statement best reflects the author’s view of streaming?",o:["A. It is completely harmful to musicians.","B. It has both advantages and disadvantages, and its future is still uncertain.","C. It will disappear in the near future.","D. Listeners should stop using it."],a:1,e:"Đáp án B. Quan điểm cân bằng, tương lai còn bỏ ngỏ."}
+{p:"NC2",n:"NC2 · Câu 29 (Cloze)",ps:P_NC_FEST,q:"Điền vào chỗ trống (29):",o:["A. such","B. very","C. so","D. too"],a:2,e:"Đáp án C. so + adj + that."}
+{p:"NC2",n:"NC2 · Câu 30 (Cloze)",ps:P_NC_FEST,q:"Điền vào chỗ trống (30):",o:["A. but","B. and","C. or","D. so"],a:0,e:"Đáp án A. not only ... but also ..."}
+{p:"NC2",n:"NC2 · Câu 31 (Cloze)",ps:P_NC_FEST,q:"Điền vào chỗ trống (31):",o:["A. Unless","B. Because","C. So that","D. While"],a:3,e:"Đáp án D. While + mệnh đề = mặc dù/trong khi."}
+{p:"NC2",n:"NC2 · Câu 32 (Cloze)",ps:P_NC_FEST,q:"Điền vào chỗ trống (32):",o:["A. so","B. as","C. but","D. though"],a:1,e:"Đáp án B. as = bởi vì (nêu lý do)."}
+{p:"NC2",n:"NC2 · Câu 33 (Cloze)",ps:P_NC_FEST,q:"Điền vào chỗ trống (33):",o:["A. so","B. than","C. as","D. like"],a:2,e:"Đáp án C. go as far as + V-ing."}
+{p:"NC2",n:"NC2 · Câu 34 (Cloze)",ps:P_NC_SMART,q:"Điền vào chỗ trống (34):",o:["A. which","B. where","C. whom","D. that"],a:0,e:"Đáp án A. in which = trong đó."}
+{p:"NC2",n:"NC2 · Câu 35 (Cloze)",ps:P_NC_SMART,q:"Điền vào chỗ trống (35):",o:["A. Little","B. Much","C. Every","D. Several"],a:3,e:"Đáp án D. Several of these systems."}
+{p:"NC2",n:"NC2 · Câu 36 (Cloze)",ps:P_NC_SMART,q:"Điền vào chỗ trống (36):",o:["A. unless","B. whenever","C. although","D. whereas"],a:1,e:"Đáp án B. whenever = bất cứ khi nào."}
+{p:"NC2",n:"NC2 · Câu 37 (Cloze)",ps:P_NC_SMART,q:"Điền vào chỗ trống (37):",o:["A. Therefore","B. Moreover","C. However","D. For example"],a:2,e:"Đáp án C. However = tuy nhiên (đối lập)."}
+{p:"NC2",n:"NC2 · Câu 38 (Cloze)",ps:P_NC_SMART,q:"Điền vào chỗ trống (38):",o:["A. to","B. for","C. with","D. on"],a:0,e:"Đáp án A. agree to + dịch vụ/điều khoản."}
+{p:"NC2",n:"NC2 · Câu 39 (Sắp xếp)",q:"a. Mostly music... b. Really?... c. Hi Hana... d. My cousin... e. That’s impressive...",o:["A. c – b – a – d – e","B. c – a – d – b – e","C. a – c – b – d – e","D. c – a – b – d – e"],a:3,e:"Đáp án D: c – a – b – d – e."}
+{p:"NC2",n:"NC2 · Câu 40 (Sắp xếp)",q:"Dear Mr Brown: a. I am writing... b. Firstly... c. Secondly... d. I would therefore... e. I have attached...",o:["A. a – c – b – d – e","B. a – b – c – e – d","C. a – b – c – d – e","D. b – a – c – d – e"],a:2,e:"Đáp án C: a – b – c – d – e."}
+{p:"NC2",n:"NC2 · Tự luận P1.1",q:"Word form: The ______ of high-speed internet in remote villages has made online learning possible. (AVAILABLE)",ans:["availability"],e:"Đáp án: availability (danh từ sau The và trước of)."}
+{p:"NC2",n:"NC2 · Tự luận P1.2",q:"Word form: Before buying the printer, check its ______ with your operating system. (COMPATIBLE)",ans:["compatibility"],e:"Đáp án: compatibility (danh từ sau its)."}
+{p:"NC2",n:"NC2 · Tự luận P1.3",q:"Word form: Helping others gave her a deep sense of personal ______. (FULFIL)",ans:["fulfilment","fulfillment"],e:"Đáp án: fulfilment / fulfillment (danh từ)."}
+{p:"NC2",n:"NC2 · Tự luận P1.4",q:"Word form: The concert was an ______ experience for all of us. (FORGET)",ans:["unforgettable"],e:"Đáp án: unforgettable (tính từ: không thể quên)."}
+{p:"NC2",n:"NC2 · Tự luận P1.5",q:"Word form: Regular practice will ______ your fingers and improve your piano skills. (STRONG)",ans:["strengthen"],e:"Đáp án: strengthen (động từ sau will)."}
+{p:"NC2",n:"NC2 · Tự luận P2.1",q:"Rewrite (≤5 words): Our school hired a company to paint the music room last month. → Our school had ______ last month.",ans:["the music room painted"],e:"Đáp án: the music room painted (have + sth + V3)."}
+{p:"NC2",n:"NC2 · Tự luận P2.2",q:"Rewrite (≤5 words): Someone stole Lan’s phone on the bus. → Lan had ______ on the bus.",ans:["her phone stolen"],e:"Đáp án: her phone stolen."}
+{p:"NC2",n:"NC2 · Tự luận P2.3",q:"Rewrite (≤5 words): It was a mistake to lend him my charger. → I regret ______ him my charger.",ans:["lending","having lent"],e:"Đáp án: lending / having lent."}
+{p:"NC2",n:"NC2 · Tự luận P2.4",q:"Rewrite (≤5 words): I find it difficult to concentrate when music is playing. → I have difficulty ______ when music is playing.",ans:["concentrating","in concentrating"],e:"Đáp án: (in) concentrating."}
+{p:"NC2",n:"NC2 · Tự luận P2.5",q:"Rewrite (≤5 words): Lan didn’t want to be disturbed while studying, so she turned off her phone. → Lan turned off her phone to avoid ______ while studying.",ans:["being disturbed"],e:"Đáp án: being disturbed."}
+{p:"D9201",n:"9201 · Câu 1",q:"At the ASEAN Youth Camp, students gathered to discuss important environmental ______ like plastic waste and clean energy.",o:["A. issues","B. problems","C. troubles","D. faults"],a:0,e:"Đáp án A. environmental issues = các vấn đề môi trường."}
+{p:"D9201",n:"9201 · Câu 2",q:"Dumping untreated factory waste into rivers is ______ to aquatic life and water quality.",o:["A. detrimental","B. resistant","C. vulnerable","D. susceptible"],a:0,e:"Đáp án A. detrimental to = gây hại cho."}
+{p:"D9201",n:"9201 · Câu 3",q:"Stricter environmental regulations ______ recently, forcing factories to adopt cleaner production technologies.",o:["A. introduced","B. have been introduced","C. have been introducing","D. having introduced"],a:1,e:"Đáp án B. recently + bị động hiện tại hoàn thành: have been introduced."}
+{p:"D9201",n:"9201 · Câu 4",q:"The travel agent recommended ______ during the dry season.",o:["A. to visit the island","B. us visit the island","C. visiting the island","D. us visiting the island"],a:2,e:"Đáp án C. recommend + V-ing."}
+{p:"D9201",n:"9201 · Câu 5",q:"Which of the following sentences is grammatically correct?",o:["A. The old factory building stood abandoned for years.","B. Driving through heavy traffic, a sudden rainstorm hit our car.","C. Being built in 1920, the old library still retains its classic architecture.","D. The flight had been delayed by thick fog, passengers waited impatiently at the boarding gate."],a:0,e:"Đáp án A đúng. B sai chủ ngữ liên kết; C sai phân từ; D lỗi comma splice."}
+{p:"D9201",n:"9201 · Câu 6",q:"The island is ______ populated, with only a few small villages scattered along its coastline.",o:["A. simply","B. greatly","C. thinly","D. densely"],a:2,e:"Đáp án C. thinly populated = dân cư thưa thớt."}
+{p:"D9201",n:"9201 · Câu 7",q:"Many customers ______ being charged extra for plastic bags at the supermarket.",o:["A. object","B. refuse","C. decline","D. resent"],a:3,e:"Đáp án D. resent + V-ing = bực bội vì bị làm gì."}
+{p:"D9201",n:"9201 · Câu 8",q:"Urban planners are redesigning several intersections to ease chronic traffic ______ during rush hour.",o:["A. congestion","B. blockage","C. crowd","D. jam"],a:0,e:"Đáp án A. traffic congestion (không đếm được)."}
+{p:"D9201",n:"9201 · Câu 9",q:"Although the impact of farming ______ the global temperature has been reduced, there is still much to do.",o:["A. of","B. in","C. on","D. by"],a:2,e:"Đáp án C. impact on = tác động lên."}
+{p:"D9201",n:"9201 · Câu 10",q:"______ by rapid urbanization and climate change, many coastal cities are investing heavily in smart drainage systems.",o:["A. Challenged","B. To challenge","C. Challenging","D. Challenge"],a:0,e:"Đáp án A. Rút gọn mệnh đề bị động: Challenged by..."}
+{p:"D9201",n:"9201 · Câu 11",q:"The research team ______ conducting further experiments until they had secured sufficient funding.",o:["A. decided","B. postponed","C. agreed","D. planned"],a:1,e:"Đáp án B. postpone + V-ing = hoãn làm gì."}
+{p:"D9201",n:"9201 · Câu 12",q:"Tax refunds are available exclusively to permanent ______ of the country.",o:["A. occupants","B. residents","C. dwellers","D. immigrants"],a:1,e:"Đáp án B. permanent residents = thường trú nhân."}
+{p:"D9201",n:"9201 · Câu 13",q:"______ a prestigious scholarship is a great honour for any student who has demonstrated outstanding academic performance.",o:["A. To award","B. Being awarded","C. Awarded","D. Awarding"],a:1,e:"Đáp án B. Gerund bị động làm chủ ngữ: Being awarded."}
+{p:"D9201",n:"9201 · Câu 14",q:"They ______ the update until the team ______ all the modules.",o:["A. hadn’t released / had tested","B. weren’t releasing / tested","C. didn’t release / had tested","D. hadn’t released / tested"],a:2,e:"Đáp án C. didn’t release until + had tested."}
+{p:"D9201",n:"9201 · Câu 15",q:"What is the grammatical function of “waiting” in: Several candidates sat waiting quietly in the corridor ten minutes before the oral test began.",o:["A. gerund","B. past participle","C. present participle","D. past continuous"],a:2,e:"Đáp án C. present participle."}
+{p:"D9201",n:"9201 · Câu 16 (Lỗi sai)",q:"The old computers which replaced (D) last year have been sent (A) to a (B) local charity. No error (C).",o:["A. have been sent","B. a","C. No error","D. replaced"],a:3,e:"Đáp án D. Máy tính bị thay thế → which were replaced."}
+{p:"D9201",n:"9201 · Câu 17 (Lỗi sai)",q:"The number of students joining (B) the English club has increased (C) since (A) the past two years. No error (D).",o:["A. since","B. joining","C. has increased","D. No error"],a:0,e:"Đáp án A. the past two years là khoảng thời gian → dùng for/over/in."}
+{p:"D9201",n:"9201 · Câu 18 (Lỗi sai)",q:"After (A) the committee had reviewed all the applications from eligible candidates, it announced (B) the final shortlist. No error (C).",o:["A. After","B. announced","C. No error","D. had reviewed"],a:2,e:"Đáp án C. Câu đúng, không có lỗi."}
+{p:"D9201",n:"9201 · Câu 19 (Lỗi sai)",q:"Considering (B) a vital life skill, basic first aid prepares (A) young people for unexpected (D) emergencies. No error (C).",o:["A. prepares","B. Considering","C. No error","D. unexpected"],a:1,e:"Đáp án B. Rút gọn bị động → Considered."}
+{p:"D9201",n:"9201 · Câu 20 (Sắp xếp)",q:"Fast fashion: a. Moreover... b. The rise... c. Such a throwaway habit... d. Therefore... e. These invisible pollutants...",o:["A. c-b-a-e-d","B. b-c-d-a-e","C. b-c-a-e-d","D. b-e-c-d-a"],a:2,e:"Đáp án C: b – c – a – e – d."}
+{p:"D9201",n:"9201 · Câu 21 (Sắp xếp)",q:"Solar panels: a. Mark: No... b. Kevin: They won’t... c. Kevin: Hey, Mark... d. Kevin: Me too... e. Mark: Definitely...",o:["A. b-e-a-d-c","B. c-e-b-a-d","C. d-a-c-e-b","D. c-a-d-e-b"],a:3,e:"Đáp án D: c – a – d – e – b."}
+{p:"D9201",n:"9201 · Câu 22 (Sắp xếp thư)",q:"Dear Emily: a. I wanted to tell you... b. I’m planning... c. Hope this message... d. Take care...",o:["A. a-c-b-d","B. c-a-b-d","C. a-c-d-b","D. c-b-a-d"],a:1,e:"Đáp án B: c – a – b – d."}
+{p:"D9201",n:"9201 · Câu 23 (Sắp xếp)",q:"Book-swap table: a. That simple idea... b. Many students... c. During a class meeting... d. These second-hand books...",o:["A. b-a-d-c","B. c-a-b-d","C. c-b-a-d","D. a-c-b-d"],a:1,e:"Đáp án B: c – a – b – d."}
+{p:"D9201",n:"9201 · Câu 24 (Cloze)",ps:P_9201_C1,q:"Điền vào chỗ trống (24):",o:["A. underdeveloped","B. developed","C. development","D. developing"],a:1,e:"Đáp án B. the least developed countries."}
+{p:"D9201",n:"9201 · Câu 25 (Cloze)",ps:P_9201_C1,q:"Điền vào chỗ trống (25):",o:["A. equipment","B. facilities","C. necessities","D. infrastructure"],a:3,e:"Đáp án D. essential infrastructure."}
+{p:"D9201",n:"9201 · Câu 26 (Cloze)",ps:P_9201_C1,q:"Điền vào chỗ trống (26):",o:["A. almost every","B. a little","C. lot of","D. quite a few"],a:3,e:"Đáp án D. quite a few + N số nhiều."}
+{p:"D9201",n:"9201 · Câu 27 (Cloze)",ps:P_9201_C1,q:"Điền vào chỗ trống (27):",o:["A. Instead of","B. Regardless of","C. In spite of","D. In view of"],a:3,e:"Đáp án D. In view of = xét đến."}
+{p:"D9201",n:"9201 · Câu 28 (Cloze)",ps:P_9201_C1,q:"Điền vào chỗ trống (28):",o:["A. cooperation","B. contribution","C. competition","D. communication"],a:0,e:"Đáp án A. international cooperation."}
+{p:"D9201",n:"9201 · Câu 29 (Cloze)",ps:P_9201_C2,q:"Điền vào chỗ trống (29):",o:["A. growing amounts of","B. a great deal of","C. increasing numbers of","D. a big sum of"],a:2,e:"Đáp án C. increasing numbers of + N đếm được số nhiều."}
+{p:"D9201",n:"9201 · Câu 30 (Cloze)",ps:P_9201_C2,q:"Điền vào chỗ trống (30):",o:["A. Despite","B. Although","C. In spite","D. Because of"],a:1,e:"Đáp án B. Although + mệnh đề."}
+{p:"D9201",n:"9201 · Câu 31 (Cloze)",ps:P_9201_C2,q:"Điền vào chỗ trống (31):",o:["A. sustainable","B. temporary","C. affordable","D. economical"],a:0,e:"Đáp án A. sustainable planning."}
+{p:"D9201",n:"9201 · Câu 32 (Cloze)",ps:P_9201_C2,q:"Điền vào chỗ trống (32):",o:["A. Regardless of","B. In addition to","C. Rather than","D. Because of"],a:1,e:"Đáp án B. In addition to."}
+{p:"D9201",n:"9201 · Câu 33 (Cloze)",ps:P_9201_C2,q:"Điền vào chỗ trống (33):",o:["A. responsibility","B. awareness","C. advantage","D. opportunity"],a:0,e:"Đáp án A. take responsibility for."}
+{p:"D9201",n:"9201 · Câu 34 (Reading)",ps:P_9201_R,q:"The word “them” in paragraph 1 refers to ______.",o:["A. laboratories","B. inventions","C. companies","D. people"],a:1,e:"Đáp án B. them = inventions."}
+{p:"D9201",n:"9201 · Câu 35 (Reading)",ps:P_9201_R,q:"Which best paraphrases the underlined sentence in paragraph 2?",o:["A. Walking in the town is expected to be pleasant even though traffic is mixed.","B. Planners believe that keeping different types of traffic apart will make streets calmer and less dangerous.","C. Streets in the town will become quieter only if all self-driving vehicles are removed.","D. Planners expect all vehicles and pedestrians to share the same roads."],a:1,e:"Đáp án B. Tách giao thông giúp đường yên tĩnh và ít nguy hiểm hơn."}
+{p:"D9201",n:"9201 · Câu 36 (Reading)",ps:P_9201_R,q:"The phrase “honest feedback” in paragraph 3 can be replaced with ______.",o:["A. rapid replies","B. positive reviews","C. frank comments","D. formal reports"],a:2,e:"Đáp án C. frank comments."}
+{p:"D9201",n:"9201 · Câu 37 (Reading)",ps:P_9201_R,q:"We can conclude from paragraph 3 that ______.",o:["A. only Toyota employees will be allowed to live in Woven City permanently.","B. residents play an active role in improving the town’s new technologies.","C. wooden homes are less comfortable than concrete ones.","D. smart homes are designed mainly to entertain visiting scientists."],a:1,e:"Đáp án B. Cư dân đóng vai trò đối tác, góp ý cải tiến công nghệ."}
+{p:"D9201",n:"9201 · Câu 38 (Reading)",ps:P_9201_R,q:"Which of the following is NOT true according to the passage?",o:["A. Woven City was built on land where a car factory once stood.","B. Deliveries in Woven City are carried out through underground routes.","C. Some critics doubt whether a company town can reflect real city life.","D. All of Woven City’s 2,000 residents have already moved into the town."],a:3,e:"Đáp án D sai (mới khoảng 100 nhân viên chuyển vào, dự kiến lên ~2,000)."}
+{p:"D9201",n:"9201 · Câu 39 (Reading)",ps:P_9201_R,q:"The writer will NOT agree with the idea that ______.",o:["A. separating traffic may make streets safer for pedestrians.","B. residents’ trust is important for the success of the project.","C. Woven City lets inventors test new ideas in real daily life.","D. clever technology alone will guarantee the success of Woven City."],a:3,e:"Đáp án D. Thành công còn phụ thuộc vào việc có giành được niềm tin hay không."}
+{p:"D9201",n:"9201 · Câu 40 (Reading)",ps:P_9201_R,q:"In which paragraph does the writer describe how traffic is organised in the town?",o:["A. Paragraph 2","B. Paragraph 1","C. Paragraph 3","D. Paragraph 4"],a:0,e:"Đáp án A. Paragraph 2."}
+{p:"D9201",n:"9201 · Tự luận P1.1",q:"Word form: The university appointed two student ______ to participate in the international education forum. (REPRESENT)",ans:["representatives"],e:"Đáp án: representatives."}
+{p:"D9201",n:"9201 · Tự luận P1.2",q:"Word form: The applicant was considered ______ for the position because he lacked the necessary qualifications. (QUALIFY)",ans:["unqualified"],e:"Đáp án: unqualified."}
+{p:"D9201",n:"9201 · Tự luận P1.3",q:"Word form: Smart technologies allow cities to manage energy consumption more ______. (EFFICIENCY)",ans:["efficiently"],e:"Đáp án: efficiently."}
+{p:"D9201",n:"9201 · Tự luận P1.4",q:"Word form: Rising living costs can lead to social ______ and make life harder for low-income families. (STABLE)",ans:["instability"],e:"Đáp án: instability."}
+{p:"D9201",n:"9201 · Tự luận P1.5",q:"Word form: Using more solar and wind power helps reduce our dependence on ______ fossil fuels like coal and oil. (RENEW)",ans:["non-renewable","non renewable"],e:"Đáp án: non-renewable."}
+{p:"D9201",n:"9201 · Tự luận P2.1",q:"Rewrite (≤5 words): The class only quieted down on the teacher’s arrival. → Not until the teacher ______ down.",ans:["arrived did the class quiet"],e:"Đáp án: arrived did the class quiet."}
+{p:"D9201",n:"9201 · Tự luận P2.2",q:"Rewrite (≤5 words): ...rainwater harvesting systems installed during previous droughts. → ...systems that ______.",ans:["were installed during previous droughts"],e:"Đáp án: were installed during previous droughts."}
+{p:"D9201",n:"9201 · Tự luận P2.3",q:"Rewrite (≤5 words): She reviewed her vocabulary cards during the bus ride to school with her brother. → ______ with her brother, she reviewed her vocabulary cards.",ans:["riding the bus to school"],e:"Đáp án: Riding the bus to school."}
+{p:"D9201",n:"9201 · Tự luận P2.4",q:"Rewrite (≤5 words): Glass bottles can shatter into pieces if workers don’t place them carefully into wooden boxes. → Not ______, glass bottles can shatter into pieces.",ans:["placed carefully into wooden boxes"],e:"Đáp án: placed carefully into wooden boxes."}
+{p:"D9201",n:"9201 · Tự luận P2.5",q:"Rewrite (≤5 words): I regret the fact that I didn’t send him the email when I had the chance. → I regret ______ when I had the chance.",ans:["not sending him the email"],e:"Đáp án: not sending him the email."}
+];
+
+const FC = [
+  // 1. Vocabulary (24)
+  {c:"VOCAB",w:"app",pos:"(n)",ipa:"/æp/",m:"ứng dụng"},
+  {c:"VOCAB",w:"battery",pos:"(n)",ipa:"/ˈbætəri/",m:"pin"},
+  {c:"VOCAB",w:"button",pos:"(n)",ipa:"/ˈbʌtn/",m:"nút bấm"},
+  {c:"VOCAB",w:"chatbot",pos:"(n)",ipa:"/ˈtʃætbɒt/",m:"máy nhắn tin tự động"},
+  {c:"VOCAB",w:"designer",pos:"(n)",ipa:"/dɪˈzaɪnə/",m:"nhà thiết kế"},
+  {c:"VOCAB",w:"device",pos:"(n)",ipa:"/dɪˈvaɪs/",m:"thiết bị"},
+  {c:"VOCAB",w:"e-reader",pos:"(n)",ipa:"/iː/-/ˈriːdə/",m:"máy đọc sách điện tử"},
+  {c:"VOCAB",w:"furniture",pos:"(n)",ipa:"/ˈfɜːnɪʧə/",m:"nội thất"},
+  {c:"VOCAB",w:"hardware",pos:"(n)",ipa:"/ˈhɑːdweə/",m:"phần cứng"},
+  {c:"VOCAB",w:"laboratory",pos:"(n)",ipa:"/ləˈbɒrətᵊri/",m:"phòng thí nghiệm"},
+  {c:"VOCAB",w:"machine",pos:"(n)",ipa:"/məˈʃiːn/",m:"máy móc"},
+  {c:"VOCAB",w:"robot",pos:"(n)",ipa:"/ˈrəʊbɒt/",m:"người máy"},
+  {c:"VOCAB",w:"route",pos:"(n)",ipa:"/ruːt/",m:"tuyến đường"},
+  {c:"VOCAB",w:"software",pos:"(n)",ipa:"/ˈsɒftweə/",m:"phần mềm"},
+  {c:"VOCAB",w:"stain",pos:"(n)",ipa:"/steɪn/",m:"vết bẩn"},
+  {c:"VOCAB",w:"amaze",pos:"(v)",ipa:"/əˈmeɪz/",m:"làm kinh ngạc"},
+  {c:"VOCAB",w:"book",pos:"(v)",ipa:"/bʊk/",m:"đặt (phòng,...)"},
+  {c:"VOCAB",w:"charge",pos:"(v)",ipa:"/ʧɑːʤ/",m:"sạc pin"},
+  {c:"VOCAB",w:"create",pos:"(v)",ipa:"/kriˈeɪt/",m:"tạo nên"},
+  {c:"VOCAB",w:"display",pos:"(v)",ipa:"/dɪsˈpleɪ/",m:"trưng bày"},
+  {c:"VOCAB",w:"enable",pos:"(v)",ipa:"/ɪnˈeɪbᵊl/",m:"cho phép"},
+  {c:"VOCAB",w:"remove",pos:"(v)",ipa:"/rɪˈmuːv/",m:"dời / gỡ bỏ"},
+  {c:"VOCAB",w:"run",pos:"(v)",ipa:"/rʌn/",m:"chạy (chương trình)"},
+  {c:"VOCAB",w:"driverless",pos:"(adj)",ipa:"/ˈdraɪvləs/",m:"không người lái"},
+  // 2. Collocations / Phrases (17)
+  {c:"COLLO",w:"3D printing",pos:"(np)",ipa:"/ˌθriːˈdiː/ /ˈprɪntɪŋ/",m:"in 3 chiều"},
+  {c:"COLLO",w:"at the same time",pos:"(phrase)",ipa:"/æt/ /ðə/ /seɪm/ /taɪm/",m:"đồng thời"},
+  {c:"COLLO",w:"computer memory",pos:"(np)",ipa:"/kəmˈpjuːtə/ /ˈmeməri/",m:"bộ nhớ của máy tính"},
+  {c:"COLLO",w:"computer science",pos:"(np)",ipa:"/kəmˈpjuːtə/ /ˈsaɪəns/",m:"khoa học máy tính"},
+  {c:"COLLO",w:"educational app",pos:"(adj, n)",ipa:"/ˌeʤʊˈkeɪʃᵊnᵊl/ /æp/",m:"ứng dụng về giáo dục"},
+  {c:"COLLO",w:"express emotions",pos:"(v, n)",ipa:"/ɪksˈpres/ /ɪˈməʊʃᵊnz/",m:"thể hiện cảm xúc"},
+  {c:"COLLO",w:"find solution to",pos:"(phrase)",ipa:"/faɪnd/ /səˈluːʃᵊn/ /tuː/",m:"tìm giải pháp cho"},
+  {c:"COLLO",w:"human intelligence",pos:"(np)",ipa:"/ˈhjuːmən/ /ɪnˈtelɪʤəns/",m:"trí thông minh của con người"},
+  {c:"COLLO",w:"language game",pos:"(np)",ipa:"/ˈlæŋɡwɪʤ/ /ɡeɪm/",m:"trò chơi để học ngôn ngữ"},
+  {c:"COLLO",w:"processor speed",pos:"(np)",ipa:"/ˈprəʊsesə/ /spiːd/",m:"tốc độ bộ xử lý"},
+  {c:"COLLO",w:"random access memory (RAM)",pos:"(np)",ipa:"/ˈrændəm/ /ˈækses/ /ˈmeməri/",m:"bộ nhớ khả biến (máy tính)"},
+  {c:"COLLO",w:"robot vacuum",pos:"(np)",ipa:"/ˈrəʊbɒt/ /ˈvækjuːm/",m:"rô bốt hút bụi"},
+  {c:"COLLO",w:"screen size",pos:"(np)",ipa:"/skriːn/ /saɪz/",m:"kích thước màn hình"},
+  {c:"COLLO",w:"set the time",pos:"(v, n)",ipa:"/set/ /ðə/ /taɪm/",m:"cài đặt thời gian"},
+  {c:"COLLO",w:"storage space",pos:"(np)",ipa:"/ˈstɔːrɪʤ/ /speɪs/",m:"dung lượng lưu trữ (máy tính)"},
+  {c:"COLLO",w:"take a look at",pos:"(phrase)",ipa:"/teɪk/ /ə/ /lʊk/ /æt/",m:"xem"},
+  {c:"COLLO",w:"wipe away",pos:"(vp)",ipa:"/waɪp/ /əˈweɪ/",m:"lau đi"},
+  // 3. Word Formation (20)
+  {c:"WF",w:"apply",pos:"(v)",ipa:"/əˈplaɪ/",m:"áp dụng, ứng dụng"},
+  {c:"WF",w:"application",pos:"(n)",ipa:"/ˌæplɪˈkeɪʃᵊn/",m:"ứng dụng"},
+  {c:"WF",w:"collect",pos:"(v)",ipa:"/kəˈlekt/",m:"thu thập (thông tin)"},
+  {c:"WF",w:"collection",pos:"(n)",ipa:"/kəˈlekʃᵊn/",m:"sự thu thập (thông tin)"},
+  {c:"WF",w:"communicate",pos:"(v)",ipa:"/kəˈmjuːnɪkeɪt/",m:"giao tiếp"},
+  {c:"WF",w:"communication",pos:"(n)",ipa:"/kəˌmjuːnɪˈkeɪʃᵊn/",m:"sự giao tiếp"},
+  {c:"WF",w:"convenience",pos:"(n)",ipa:"/kənˈviːniəns/",m:"sự thuận lợi"},
+  {c:"WF",w:"convenient",pos:"(adj)",ipa:"/kənˈviːniənt/",m:"thuận lợi"},
+  {c:"WF",w:"dimension",pos:"(n)",ipa:"/dɪˈmenʃᵊn/",m:"chiều (không gian)"},
+  {c:"WF",w:"dimensional",pos:"(adj)",ipa:"/daɪˈmenʃᵊnᵊl/",m:"(thuộc) chiều không gian"},
+  {c:"WF",w:"install",pos:"(v)",ipa:"/ɪnˈstɔːl/",m:"cài đặt (phần mềm)"},
+  {c:"WF",w:"installation",pos:"(n)",ipa:"/ˌɪn.stəˈleɪ.ʃən/",m:"sự cài đặt"},
+  {c:"WF",w:"invent",pos:"(v)",ipa:"/ɪnˈvent/",m:"phát minh"},
+  {c:"WF",w:"invention",pos:"(n)",ipa:"/ɪnˈvenʃᵊn/",m:"phát minh"},
+  {c:"WF",w:"process",pos:"(v)",ipa:"/ˈprəʊses/",m:"xử lý"},
+  {c:"WF",w:"processor",pos:"(n)",ipa:"/ˈprəʊsesə/",m:"bộ xử lý"},
+  {c:"WF",w:"solve",pos:"(v)",ipa:"/sɒlv/",m:"giải quyết"},
+  {c:"WF",w:"solution",pos:"(n)",ipa:"/səˈluːʃᵊn/",m:"giải pháp"},
+  {c:"WF",w:"store",pos:"(v)",ipa:"/stɔː/",m:"lưu trữ"},
+  {c:"WF",w:"storage",pos:"(n)",ipa:"/ˈstɔːrɪʤ/",m:"sự lưu trữ"}
+];
+
+let cur="ALL",done=new Map();
+let fcCat="ALL",fcList=[...FC],fcIdx=0,fcFlip=false;
+const app=document.getElementById("app");
+
+function up(){
+  const scbox=document.getElementById("scbox");
+  if(cur==="FC"){scbox.style.visibility="hidden";return;}
+  scbox.style.visibility="visible";
+  const list=D.filter(x=>cur==="ALL"||x.p===cur);
+  document.getElementById("tot").textContent=list.length;
+  let s=0;list.forEach(x=>{if(done.get(x.p+x.n))s++});
+  document.getElementById("sc").textContent=s;
+}
+
+function f(p,b){
+  cur=p;
+  document.querySelectorAll("header button").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on");
+  if(p==="FC") drawFC(); else draw();
+  up();
+}
+
+function draw(){
+  app.innerHTML="";
+  let lastPs="";
+  D.filter(x=>cur==="ALL"||x.p===cur).forEach((x,i)=>{
+    const k=x.p+x.n,c=document.createElement("div");c.className="card";
+    let psHtml="";
+    if(x.ps && x.ps!==lastPs){
+      psHtml=`<div class="passage">${x.ps}</div>`;
+      lastPs=x.ps;
+    }
+    c.innerHTML=`${psHtml}<div class="meta"><b>${x.n}</b></div><div>${x.q}</div><div id="b${i}"></div>
+    <div style="margin-top:8px"><button onclick="document.getElementById('e${i}').classList.toggle('show')">Giải thích</button></div>
+    <div class="exp" id="e${i}">${x.e}</div>`;
+    app.appendChild(c);
+    const b=c.querySelector("#b"+i);
+    if(x.o){
+      const g=document.createElement("div");g.className="opts";
+      x.o.forEach((t,idx)=>{
+        const btn=document.createElement("button");btn.className="opt";btn.textContent=t;
+        btn.onclick=()=>{
+          g.querySelectorAll("button").forEach(z=>z.disabled=true);
+          const ok=idx===x.a;btn.classList.add(ok?"ok":"no");
+          if(!ok)g.children[x.a].classList.add("ok");
+          if(!done.has(k))done.set(k,ok);up();
+          document.getElementById("e"+i).classList.add("show");
+        };g.appendChild(btn);
+      });b.appendChild(g);
+    }else{
+      b.innerHTML=`<div style="margin-top:10px"><input id="in${i}" placeholder="Nhập đáp án..."><button class="go" onclick="chk(${i},'${k}')">Check</button></div><div id="fb${i}" style="margin-top:6px;font-weight:700"></div>`;
+    }
+  });
+}
+
+function chk(i,k){
+  const x=D.filter(z=>cur==="ALL"||z.p===cur)[i];
+  const v=document.getElementById("in"+i).value.trim().toLowerCase().replace(/\s+/g," ");
+  const ok=x.ans.map(a=>a.toLowerCase()).includes(v);
+  const fb=document.getElementById("fb"+i);
+  fb.style.color=ok?"#22c55e":"#ef4444";
+  fb.textContent=ok?"✓ Đúng!":"✗ Sai. Đáp án: "+x.ans.join(" / ");
+  if(!done.has(k))done.set(k,ok);up();
+  document.getElementById("e"+i).classList.add("show");
+}
+
+function setFcCat(cat){
+  fcCat=cat;
+  fcList=FC.filter(x=>cat==="ALL"||x.c===cat);
+  fcIdx=0;fcFlip=false;drawFC();
+}
+function shuffleFC(){
+  for(let i=fcList.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [fcList[i],fcList[j]]=[fcList[j],fcList[i]];
+  }
+  fcIdx=0;fcFlip=false;drawFC();
+}
+function moveFC(d){
+  fcIdx=(fcIdx+d+fcList.length)%fcList.length;
+  fcFlip=false;drawFC();
+}
+function drawFC(){
+  const it=fcList[fcIdx];
+  app.innerHTML=`
+  <div class="fc-wrap">
+    <div class="fc-tabs">
+      <button class="${fcCat==='ALL'?'on':''}" onclick="setFcCat('ALL')">Tất cả (61)</button>
+      <button class="${fcCat==='VOCAB'?'on':''}" onclick="setFcCat('VOCAB')">Vocabulary (24)</button>
+      <button class="${fcCat==='COLLO'?'on':''}" onclick="setFcCat('COLLO')">Collocations (17)</button>
+      <button class="${fcCat==='WF'?'on':''}" onclick="setFcCat('WF')">Word Formation (20)</button>
+      <button onclick="shuffleFC()">🔀 Trộn thẻ</button>
+    </div>
+    <div class="fc-scene" onclick="fcFlip=!fcFlip;document.getElementById('fcCard').classList.toggle('flip')">
+      <div class="fc ${fcFlip?'flip':''}" id="fcCard">
+        <div class="fc-face">
+          <div class="fc-word">${it.w}</div>
+          <div class="fc-pos">${it.pos}</div>
+          <div class="fc-ipa">${it.ipa}</div>
+        </div>
+        <div class="fc-face fc-back">
+          <div class="fc-mean">${it.m}</div>
+          <div class="fc-pos" style="margin-top:10px">${it.w} ${it.pos} · ${it.ipa}</div>
+        </div>
+      </div>
+    </div>
+    <div class="fc-nav">
+      <button onclick="moveFC(-1)">← Trước</button>
+      <span><b>${fcIdx+1}</b> / ${fcList.length}</span>
+      <button onclick="moveFC(1)">Sau →</button>
+    </div>
+    <div class="fc-hint">Nhấn vào thẻ để lật xem nghĩa tiếng Việt</div>
+  </div>`;
+}
+
+draw();
+up();
+</script></body></html>
